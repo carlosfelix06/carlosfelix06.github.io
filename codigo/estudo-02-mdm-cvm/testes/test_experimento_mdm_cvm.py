@@ -1,7 +1,9 @@
 import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -129,32 +131,51 @@ class TestExperimentoMdmCvm(unittest.TestCase):
     def test_07_pipeline_medalhao_duckdb_execution(self):
         """Auditoria de Engenharia: Executa e valida o pipeline Medalhao (Bronze -> Silver -> Gold) no DuckDB."""
         import sys
-        import pytest
-        pytest.importorskip("duckdb", reason="DuckDB não instalado neste ambiente")
         sys.path.insert(0, str(STUDY_ROOT / "src"))
         import pipeline_medalhao_duckdb as pmd
         import duckdb
 
-        summary = pmd.run_pipeline(refresh_db=False)
-        self.assertIn("layers", summary)
-        self.assertEqual(summary["layers"]["bronze"]["total_rows"], 7905)
-        self.assertEqual(summary["layers"]["gold"]["golden_records"], 6736)
-        self.assertEqual(summary["layers"]["gold"]["multi_papel_records"], 813)
-        self.assertGreater(summary["layers"]["gold"]["financial_impact"]["concentrated_credit_exposure_brl"], 100_000_000.0)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            results_dir = Path(temp_dir)
+            with patch.multiple(
+                pmd,
+                RESULTS_DIR=results_dir,
+                SNAPSHOT_PATH=SNAPSHOT_PATH,
+                LAKEHOUSE_DB=results_dir / "cvm_lakehouse.duckdb",
+                MEDALHAO_JSON=results_dir / "cvm_medalhao_summary.json",
+            ):
+                summary = pmd.run_pipeline(refresh_db=False)
+                self.assertIn("layers", summary)
+                self.assertEqual(summary["layers"]["bronze"]["total_rows"], 7905)
+                self.assertEqual(summary["layers"]["gold"]["golden_records"], 6736)
+                self.assertEqual(summary["layers"]["gold"]["multi_papel_records"], 813)
+                self.assertGreater(
+                    summary["layers"]["gold"]["financial_impact"][
+                        "concentrated_credit_exposure_brl"
+                    ],
+                    100_000_000.0,
+                )
 
-        # Valida conexao e consultas SQL diretas nas camadas
-        con = duckdb.connect(str(pmd.LAKEHOUSE_DB), read_only=True)
-        bronze_cnt = con.execute("SELECT count(*) FROM bronze_cvm_cadastros").fetchone()[0]
-        silver_cnt = con.execute("SELECT count(*) FROM silver_cvm_entidades_conformed").fetchone()[0]
-        gold_cnt = con.execute("SELECT count(*) FROM gold_dim_empresa_golden_record").fetchone()[0]
-        con.close()
+                con = duckdb.connect(str(pmd.LAKEHOUSE_DB), read_only=True)
+                bronze_cnt = con.execute(
+                    "SELECT count(*) FROM bronze_cvm_cadastros"
+                ).fetchone()[0]
+                silver_cnt = con.execute(
+                    "SELECT count(*) FROM silver_cvm_entidades_conformed"
+                ).fetchone()[0]
+                gold_cnt = con.execute(
+                    "SELECT count(*) FROM gold_dim_empresa_golden_record"
+                ).fetchone()[0]
+                con.close()
 
-        self.assertEqual(bronze_cnt, 7905)
-        self.assertEqual(silver_cnt, 7905)
-        self.assertEqual(gold_cnt, 6736)
-        self.assertTrue((pmd.RESULTS_DIR / "bronze_cvm_cadastros.parquet").is_file())
-        self.assertTrue((pmd.RESULTS_DIR / "silver_cvm_entidades.parquet").is_file())
-        self.assertTrue((pmd.RESULTS_DIR / "gold_dim_empresa_golden_record.parquet").is_file())
+                self.assertEqual(bronze_cnt, 7905)
+                self.assertEqual(silver_cnt, 7905)
+                self.assertEqual(gold_cnt, 6736)
+                self.assertTrue((results_dir / "bronze_cvm_cadastros.parquet").is_file())
+                self.assertTrue((results_dir / "silver_cvm_entidades.parquet").is_file())
+                self.assertTrue(
+                    (results_dir / "gold_dim_empresa_golden_record.parquet").is_file()
+                )
 
 
 if __name__ == "__main__":

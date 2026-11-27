@@ -8,7 +8,7 @@ Auditoria quantitativa em **dois grãos oficiais separados** (sem falácia ecol�
 
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest discover -s testes -v
+python -m pytest testes -v
 python src/estudo_alta_renda_publico.py
 # Para atualizar via APIs oficiais do IBGE e Banco Central:
 python src/estudo_alta_renda_publico.py --refresh
