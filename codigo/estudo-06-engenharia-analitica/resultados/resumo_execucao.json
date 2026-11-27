@@ -1,0 +1,22 @@
+{
+  "synthetic_events": 10000,
+  "source_records": 10099,
+  "bronze_rows_after_retry": 10099,
+  "bronze_rows_inserted_first_load": 10099,
+  "bronze_rows_inserted_on_retry": 0,
+  "append_only_rows_after_retry": 20198,
+  "silver_accepted": 9971,
+  "silver_quarantined": 128,
+  "duplicate_business_keys_quarantined": 99,
+  "invalid_events_quarantined": 29,
+  "accepted_rate": 0.9971,
+  "accepted_rate_threshold": 0.995,
+  "data_quality_gate": "PASS",
+  "gold_rows": 90,
+  "partition_key": "event_date",
+  "gold_partitions": 30,
+  "ingestion_lag_p95_seconds": 854,
+  "freshness_sla_seconds": 900,
+  "freshness_sla": "PASS",
+  "pipeline_status": "PASS"
+}

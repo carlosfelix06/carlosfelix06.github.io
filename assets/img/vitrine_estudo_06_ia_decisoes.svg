@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
-  <title id="title">Estudo 06 — IA, evidência e decisão</title>
+  <title id="title">Síntese transversal — IA, evidência e decisão</title>
   <desc id="desc">Resultados de dois benchmarks independentes: no UCI o AUC cai sob falha de dados simulada; no OpenML a combinação de modelos melhora o AUC em 0,0071 sobre o Random Forest.</desc>
   <rect width="1200" height="675" fill="#0B2038"/>
-  <text x="64" y="77" fill="#F9A8D4" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">ESTUDO 06 · EVIDÊNCIA PÚBLICA</text>
+  <text x="64" y="77" fill="#F9A8D4" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="2">SÍNTESE TRANSVERSAL · EVIDÊNCIA PÚBLICA</text>
   <text x="64" y="137" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="39" font-weight="700">IA melhora decisões?</text>
   <text x="64" y="177" fill="#CBD5E1" font-family="Arial, sans-serif" font-size="20">Dois benchmarks mostram por que o ganho depende de dados e contexto econômico.</text>
 

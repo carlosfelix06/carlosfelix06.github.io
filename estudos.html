@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/img/favicon-cs-clean-v3.svg">
-<link rel="alternate icon" href="favicon-cs-clean-v3.ico">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon-cs-v2.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <title>Vitrine de Estudos | Carlos Santos</title>
 <meta name="description" content="Catálogo de estudos públicos com métricas agregadas, método e limitações explícitas.">
 <link rel="canonical" href="https://carlosfelix06.github.io/estudos.html">
@@ -19,7 +19,7 @@
 <meta name="twitter:description" content="Catálogo de estudos públicos em risco de crédito, MDM, séries temporais e concorrência bancária com métricas agregadas e código auditável.">
 <meta name="twitter:image" content="https://carlosfelix06.github.io/assets/img/og/og_home.png">
 <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.css">
-<link rel="stylesheet" href="assets/css/style.css?v=20261120_brandmark">
+<link rel="stylesheet" href="assets/css/style.css?v=20261116_pillfix">
 <style>
   main.catalog { max-width:1320px; margin:0 auto; padding:48px 20px 60px; }
   .catalog-intro { margin-bottom:32px; }
@@ -43,7 +43,6 @@
   <div class="container header-inner">
     <div class="logo">
         <a href="index.html">
-          <img class="brand-mark" src="assets/img/favicon-cs-clean-v3.svg" width="26" height="26" alt="" aria-hidden="true" decoding="async">
           Carlos Santos
           <span class="tagline-pill" data-i18n="tagline_pill">Dados &amp; Analytics</span>
         </a>
@@ -163,13 +162,27 @@
       </div>
     </article>
     <article class="catalog-card">
-      <a href="estudo-ia-decisoes-empresas.html" class="catalog-thumb-link">
-        <img src="assets/img/vitrine_estudo_06_ia_decisoes.svg" alt="Preview Estudo 06: IA, evidência e decisão" class="catalog-thumb-img">
+      <a href="estudo-06-engenharia-analitica.html" class="catalog-thumb-link">
+        <img src="assets/img/vitrine_estudo_06_engenharia_analitica.svg" alt="Preview Estudo 06: Engenharia Analítica em Escala" class="catalog-thumb-img">
       </a>
       <div class="catalog-card-body">
-        <span class="catalog-label" data-i18n="cat_card06_badge">Estudo 06 · IA, evidência e decisão</span>
-        <h2 data-i18n="cat_card06_title">A Inteligência Artificial está realmente melhorando as decisões?</h2>
-        <p data-i18n="cat_card06_desc">Síntese de dois benchmarks públicos: o ganho preditivo é condicional e o retorno econômico é simulado; não há inferência de impacto empresarial real.</p>
+        <span class="catalog-label" data-i18n="cat_card06_badge">Estudo 06 · Engenharia Analítica em Escala</span>
+        <h2 data-i18n="cat_card06_title">Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade</h2>
+        <p data-i18n="cat_card06_desc">Pipeline local com dados sintéticos: 99,71% aceitos, replay idempotente e 30 partições diárias; não mede throughput distribuído.</p>
+        <div class="catalog-card-links">
+          <a href="estudo-06-engenharia-analitica.html" data-i18n="cat_btn_read">Ler estudo →</a>
+          <a href="codigo/estudo-06-engenharia-analitica/README.md" target="_blank" rel="noopener" style="color:var(--mute);font-size:13px;" data-i18n="cat_btn_code_data"><i class="bi bi-github"></i> Código e Dados ↗</a>
+        </div>
+      </div>
+    </article>
+    <article class="catalog-card">
+      <a href="estudo-ia-decisoes-empresas.html" class="catalog-thumb-link">
+        <img src="assets/img/vitrine_estudo_06_ia_decisoes.svg" alt="Síntese transversal de evidências sobre IA e decisões" class="catalog-thumb-img">
+      </a>
+      <div class="catalog-card-body">
+        <span class="catalog-label" data-i18n="cat_synthesis_badge">Síntese transversal · IA e decisões</span>
+        <h2 data-i18n="cat_synthesis_title">A Inteligência Artificial está realmente melhorando as decisões?</h2>
+        <p data-i18n="cat_synthesis_desc">Síntese de dois benchmarks públicos: ganhos preditivos condicionais, sem inferência de impacto empresarial real.</p>
         <div class="catalog-card-links">
           <a href="estudo-ia-decisoes-empresas.html" data-i18n="cat_btn_read">Ler estudo →</a>
           <a href="https://github.com/carlosfelix06/portifolio_felix/tree/main/estudos/202611%20-%20IA%20e%20Decis%C3%B5es%20Empresariais" target="_blank" rel="noopener" style="color:var(--mute);font-size:13px;" data-i18n="cat_btn_code_data"><i class="bi bi-github"></i> Método ↗</a>
@@ -347,11 +360,13 @@
     "study05_title": "Otimização de Política de Crédito: Maximizando o Retorno com Score e Machine Learning",
     "study05_desc": "Separa eliminatórios por gravidade (<code>R1→R2→R3</code>) e aplica uma Matriz 3×3 na R4: <strong>5,05M u.m.</strong> de P&amp;L simulado (+10,9% sobre a regra rígida de 4,55M), Bad Rate EAD de <strong>1,05%</strong> (perda bruta de 0,69%) e aprovação de 49,68%. O RF 1D pareado chega a 5,08M (−0,49%): a matriz entrega governança auditável em 9 faixas, não acurácia extra.",
     "study05_btn_study": "Ler Estudo e Simulador →",
-    "study06_badge": "Estudo 06 · IA, evidência e decisão",
-    "study06_meta": "Síntese dos Estudos 01 (UCI) e 05 (OpenML) · dados públicos",
-    "study06_title": "A Inteligência Artificial está realmente melhorando as decisões?",
-    "study06_desc": "Dois benchmarks mostram ganhos condicionais, não um efeito de implantação empresarial: sob falha de dados simulada, o AUC cai de 0,7853 para 0,7034; no OpenML, a combinação soma 0,0071 de AUC, enquanto o retorno depende de premissas comerciais.",
-    "study06_btn_study": "Ler Estudo e Evidências →",
+    "study06_badge": "Estudo 06 · Engenharia Analítica em Escala",
+    "study06_meta": "10.000 eventos sintéticos · SQL + Python",
+    "study06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
+    "study06_desc": "Replay idempotente, 99,71% de eventos aceitos e SLA sintético aprovado; os dados não representam operação real nem medem throughput distribuído.",
+    "study06_btn_study": "Ler Estudo e Resultados →",
+    "study06_btn_method": "Código e Método ↗",
+    "study_synthesis_link": "Ver síntese transversal sobre IA →",
     "hero_policy_label": "Concessão de Crédito & IA · 150 mil registros históricos",
     "hero_policy_val": "Aprovação de <strong>49,68%</strong> com P&amp;L simulado de <strong>5,05M u.m.</strong> (+10,9% sobre a regra rígida de 4,55M) e Bad Rate EAD de <strong>1,05%</strong> (perda bruta de 0,69%) →",
     "study03_badge": "Estudo 03 · 138 Bancos + 108 UF-Anos",
@@ -375,7 +390,7 @@
     "study02_btn_study": "Ler estudo →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Vitrine Completa com os 6 Estudos",
+    "sidebar_catalog_link": "Ver Estudos 01–06 e síntese transversal",
     "catalog_title": "Vitrine de Estudos Analíticos",
     "catalog_sub": "Estudos de caso reais e dados públicos sobre Risco de Crédito, Qualidade de Dados, Resolução de Entidades e Econometria.",
     "catalog_back_home": "← Voltar ao Portfólio Principal",
@@ -410,9 +425,12 @@
     "cat_card05_badge": "Estudo 05 · 150 mil registros históricos (OpenML)",
     "cat_card05_title": "Otimização de Política de Crédito: Maximizando o Retorno com Score e Machine Learning",
     "cat_card05_desc": "Simulação Otimizada 2D aprova 49,68% com Bad Rate EAD de 1,05% e 5,05M u.m. (+10,9% vs rígida). P&amp;L decomposto em -255k + 14k + 739k (Cluster B @ 7%), com break-even em 75,9% de adesão.",
-    "cat_card06_badge": "Estudo 06 · IA, evidência e decisão",
-    "cat_card06_title": "A Inteligência Artificial está realmente melhorando as decisões?",
-    "cat_card06_desc": "Síntese de dois benchmarks públicos: o ganho preditivo é condicional e o retorno econômico é simulado; não há inferência de impacto empresarial real.",
+    "cat_card06_badge": "Estudo 06 · Engenharia Analítica em Escala",
+    "cat_card06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
+    "cat_card06_desc": "Pipeline local com dados sintéticos: 99,71% aceitos, replay idempotente e 30 partições diárias; não mede throughput distribuído.",
+    "cat_synthesis_badge": "Síntese transversal · IA e decisões",
+    "cat_synthesis_title": "A Inteligência Artificial está realmente melhorando as decisões?",
+    "cat_synthesis_desc": "Síntese de dois benchmarks públicos: ganhos preditivos condicionais, sem inferência de impacto empresarial real.",
     "cat_btn_read": "Ler estudo →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código e Dados ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código e Resultados ↗",
@@ -430,7 +448,7 @@
     "study03_kpi3_label": "Painel 108 UF-Anos (OOS 2025)",
     "showcase_btn_json": "Dados JSON",
     "showcase_btn_code_data": "Código e Dados ↗",
-    "study06_btn_method": "Método ↗",
+    "study06_btn_method": "Código e Método ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Consultas &amp; ETL",
     "tools_role_pyspark": "Proc. Distribuído",
@@ -588,11 +606,13 @@
     "study05_title": "How a 2D Policy (Score × Random Forest) Lifts Return on EAD to 4.14% vs RF 1D & Rigid",
     "study05_desc": "Separates knock-outs by severity (<code>R1→R2→R3</code>) and applies a 3×3 matrix in R4: <strong>5.05M units</strong> simulated P&amp;L (+10.9% vs. the 4.55M rigid policy), <strong>1.05%</strong> EAD Bad Rate (0.69% gross loss), and 49.68% approval. Paired RF 1D returns 5.08M (−0.49%): the matrix provides auditable governance across 9 bands.",
     "study05_btn_study": "Read Study & Simulator →",
-    "study06_badge": "Study 06 · AI, evidence & decisions",
-    "study06_meta": "Synthesis of Studies 01 (UCI) and 05 (OpenML) · public data",
-    "study06_title": "Is Artificial Intelligence Really Improving Decisions?",
-    "study06_desc": "Two benchmarks show conditional gains, not a business deployment effect: under simulated data failure, AUC falls from 0.7853 to 0.7034; on OpenML, the blend adds 0.0071 AUC while returns depend on commercial assumptions.",
-    "study06_btn_study": "Read Study & Evidence →",
+    "study06_badge": "Study 06 · Analytics Engineering at Scale",
+    "study06_meta": "10,000 synthetic events · SQL + Python",
+    "study06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
+    "study06_desc": "Idempotent replay, 99.71% accepted events and a passing synthetic SLA; data are not operational and do not measure distributed throughput.",
+    "study06_btn_study": "Read Study & Results →",
+    "study06_btn_method": "Code & Method ↗",
+    "study_synthesis_link": "Read the cross-study AI synthesis →",
     "study03_badge": "Study 03 · 138 Banks + 108 State-Years",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Where Banks Charge Most & Why Income Alone Fails to Predict Credit",
@@ -614,7 +634,7 @@
     "study02_btn_study": "Read study →",
     "study02_btn_sim": "Simulator",
     "study02_btn_code": "Code ↗",
-    "sidebar_catalog_link": "View Full Showcase with all 6 Studies",
+    "sidebar_catalog_link": "View Studies 01–06 and cross-study synthesis",
     "catalog_title": "Analytical Studies Showcase",
     "catalog_sub": "Real-world case studies and open data on Credit Risk, Data Quality, Entity Resolution, and Econometrics.",
     "catalog_back_home": "← Back to Main Portfolio",
@@ -649,9 +669,12 @@
     "cat_card05_badge": "Study 05 · 150k Historical Records (OpenML)",
     "cat_card05_title": "Credit Policy Optimization: Maximizing Returns with Score and Machine Learning",
     "cat_card05_desc": "Optimized 2D simulation approves 49.68% with 1.05% EAD Bad Rate and 5.05M P&amp;L (+10.9% vs rigid). P&amp;L bridge decomposes into -255k + 14k + 739k (Cluster B @ 7%), with a 75.9% acceptance break-even.",
-    "cat_card06_badge": "Study 06 · AI, evidence & decisions",
-    "cat_card06_title": "Is Artificial Intelligence Really Improving Decisions?",
-    "cat_card06_desc": "Synthesis of two public benchmarks: predictive gains are conditional and returns are simulated; no real business impact is inferred.",
+    "cat_card06_badge": "Study 06 · Analytics Engineering at Scale",
+    "cat_card06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
+    "cat_card06_desc": "Local pipeline on synthetic data: 99.71% accepted, idempotent replay and 30 daily partitions; distributed throughput is not measured.",
+    "cat_synthesis_badge": "Cross-study synthesis · AI & decisions",
+    "cat_synthesis_title": "Is Artificial Intelligence Really Improving Decisions?",
+    "cat_synthesis_desc": "Synthesis of two public benchmarks: conditional predictive gains, with no inference of real business impact.",
     "cat_btn_read": "Read study →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Code &amp; Data ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Code &amp; Results ↗",
@@ -669,7 +692,7 @@
     "study03_kpi3_label": "108 State-Year Panel (2025 OOS)",
     "showcase_btn_json": "JSON Data",
     "showcase_btn_code_data": "Code &amp; Data ↗",
-    "study06_btn_method": "Method ↗",
+    "study06_btn_method": "Code & Method ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Queries &amp; ETL",
     "tools_role_pyspark": "Distributed Processing",
@@ -827,11 +850,13 @@
     "study05_title": "Cómo Política 2D (Score × Random Forest) Eleva Retorno s/ EAD a 4,14% vs RF 1D y Rígida",
     "study05_desc": "Separa filtros por gravedad (<code>R1→R2→R3</code>) y aplica una matriz 3×3 en R4: <strong>5,05M u.m.</strong> de P&amp;L simulado (+10,9% frente a la política rígida de 4,55M), Bad Rate EAD del <strong>1,05%</strong> (pérdida bruta del 0,69%) y aprobación del 49,68%. RF 1D pareado alcanza 5,08M (−0,49%): la matriz ofrece gobernanza auditable en 9 bandas.",
     "study05_btn_study": "Leer Estudio y Simulador →",
-    "study06_badge": "Estudio 06 · IA, evidencia y decisión",
-    "study06_meta": "Síntesis de los Estudios 01 (UCI) y 05 (OpenML) · datos públicos",
-    "study06_title": "¿La Inteligencia Artificial realmente mejora las decisiones?",
-    "study06_desc": "Dos benchmarks muestran ganancias condicionales, no un efecto de implantación empresarial: ante una falla de datos simulada, el AUC cae de 0,7853 a 0,7034; en OpenML, la combinación suma 0,0071 de AUC y el retorno depende de supuestos comerciales.",
-    "study06_btn_study": "Leer Estudio y Evidencias →",
+    "study06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
+    "study06_meta": "10.000 eventos sintéticos · SQL + Python",
+    "study06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
+    "study06_desc": "Reproceso idempotente, 99,71% de eventos aceptados y SLA sintético aprobado; los datos no representan una operación real ni miden throughput distribuido.",
+    "study06_btn_study": "Leer Estudio y Resultados →",
+    "study06_btn_method": "Código y Método ↗",
+    "study_synthesis_link": "Ver la síntesis transversal sobre IA →",
     "study03_badge": "Estudio 03 · 138 Bancos + 108 UF-Años",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Dónde Cobran Más Caro los Bancos y Por Qué el Ingreso Solo Falla",
@@ -853,7 +878,7 @@
     "study02_btn_study": "Leer estudio →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Vitrina Completa con los 6 Estudios",
+    "sidebar_catalog_link": "Ver Estudios 01–06 y síntesis transversal",
     "catalog_title": "Vitrina de Estudios Analíticos",
     "catalog_sub": "Casos de estudio reales y datos públicos sobre Riesgo de Crédito, Calidad de Datos, Resolución de Entidades y Econometría.",
     "catalog_back_home": "← Volver al Portafolio Principal",
@@ -888,9 +913,12 @@
     "cat_card05_badge": "Estudio 05 · 150 mil registros históricos (OpenML)",
     "cat_card05_title": "Optimización de Política de Crédito: Maximizando Retorno con Score e Inteligencia Artificial",
     "cat_card05_desc": "Simulación Optimizada 2D aprueba 49,68% con Bad Rate EAD de 1,05% y 5,05M (+10,9% vs rígida). P&amp;L descompuesto en -255k + 14k + 739k (Cluster B @ 7%), con umbral de 75,9% de aceptación.",
-    "cat_card06_badge": "Estudio 06 · IA, evidencia y decisión",
-    "cat_card06_title": "¿La Inteligencia Artificial realmente mejora las decisiones?",
-    "cat_card06_desc": "Síntesis de dos benchmarks públicos: la mejora predictiva es condicional y el retorno económico es simulado; no se infiere impacto empresarial real.",
+    "cat_card06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
+    "cat_card06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
+    "cat_card06_desc": "Pipeline local con datos sintéticos: 99,71% aceptados, reproceso idempotente y 30 particiones diarias; no mide throughput distribuido.",
+    "cat_synthesis_badge": "Síntesis transversal · IA y decisiones",
+    "cat_synthesis_title": "¿La Inteligencia Artificial realmente mejora las decisiones?",
+    "cat_synthesis_desc": "Síntesis de dos benchmarks públicos: ganancias predictivas condicionales, sin inferir impacto empresarial real.",
     "cat_btn_read": "Leer estudio →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código y Datos ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código y Resultados ↗",
@@ -908,7 +936,7 @@
     "study03_kpi3_label": "Panel 108 UF-Años (OOS 2025)",
     "showcase_btn_json": "Datos JSON",
     "showcase_btn_code_data": "Código y Datos ↗",
-    "study06_btn_method": "Método ↗",
+    "study06_btn_method": "Código y Método ↗",
     "tools_role_python": "Pipelines y ML",
     "tools_role_sql": "Consultas y ETL",
     "tools_role_pyspark": "Procesamiento distribuido",
