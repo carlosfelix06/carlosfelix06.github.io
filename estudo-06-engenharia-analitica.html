@@ -3,28 +3,267 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/img/favicon-cs-clean-v3.svg">
-<link rel="alternate icon" href="favicon-cs-clean-v3.ico">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon-cs-v2.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <title>Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade | Carlos Santos</title>
 <meta name="description" content="Estudo reproduzível com eventos sintéticos sobre camadas Bronze, Silver e Gold, contratos de qualidade, idempotência, partições e observabilidade.">
 <link rel="canonical" href="https://carlosfelix06.github.io/estudo-06-engenharia-analitica.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Engenharia Analítica em Escala | Carlos Santos">
-<meta property="og:description" content="Pipeline sintético com SQL e Python: replay idempotente, quarentena de qualidade e SLA de freshness.">
+<meta property="og:title" content="Estudo 06 · Engenharia Analítica em Escala | Carlos Santos">
+<meta property="og:description" content="Pipeline sintético com SQL e Python: replay idempotente, quarentena de qualidade, gate bloqueante em 99,5% e SLA de freshness.">
 <meta property="og:url" content="https://carlosfelix06.github.io/estudo-06-engenharia-analitica.html">
 <meta property="og:image" content="https://carlosfelix06.github.io/assets/img/vitrine_estudo_06_engenharia_analitica.svg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Engenharia Analítica em Escala | Carlos Santos">
-<meta name="twitter:description" content="Pipeline sintético com SQL e Python: replay idempotente, quarentena de qualidade e SLA de freshness.">
+<meta name="twitter:title" content="Estudo 06 · Engenharia Analítica em Escala | Carlos Santos">
+<meta name="twitter:description" content="Pipeline sintético com SQL e Python: replay idempotente, quarentena de qualidade, gate bloqueante em 99,5% e SLA de freshness.">
 <meta name="twitter:image" content="https://carlosfelix06.github.io/assets/img/vitrine_estudo_06_engenharia_analitica.svg">
 <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.css">
 <link rel="stylesheet" href="assets/css/style.css?v=20261116_pillfix">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js" defer></script>
+<style>
+  /* Hero Compact Study */
+  #hero {
+    padding: 82px 0 38px !important;
+    background: linear-gradient(135deg, #0B2038 0%, #3B0764 55%, #6A1B9A 100%);
+  }
+  #hero h1, #hero h1.study-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem) !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.3px !important;
+    margin: 0 0 10px !important;
+    font-weight: 800 !important;
+    max-width: 44ch;
+  }
+  .hero-role {
+    font-size: 1.02rem !important;
+    line-height: 1.4 !important;
+    margin: 0 0 12px !important;
+    color: #CBD5E1;
+  }
+  .hero-summary {
+    font-size: 14.5px !important;
+    line-height: 1.52 !important;
+    margin: 0 0 18px !important;
+    max-width: 62ch;
+  }
+
+  body { color: var(--ink); background: var(--bg); font-family: var(--sans); }
+  h2, h3 { color: var(--ink-heading); }
+  .study-article { max-width: 1320px; margin: 0 auto; }
+  .study-article p { color: var(--ink); line-height: 1.75; font-size: 15px; margin: 0.9em 0; }
+  .section-tag { display: inline-block; margin-bottom: 6px; color: #7C3AED; font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+  .study-h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 1.55rem; font-weight: 800; color: var(--ink-heading); letter-spacing: -0.3px; }
+  .study-sub { margin: 0 0 20px; color: var(--mute); font-size: 14.5px; line-height: 1.55; }
+
+  .study-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 1.2rem 0 2rem;
+  }
+  .study-kpi {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #7C3AED;
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-sizing: border-box;
+  }
+  .study-kpi:nth-child(2) { border-top-color: #059669; }
+  .study-kpi:nth-child(3) { border-top-color: #2878E8; }
+  .study-kpi:nth-child(4) { border-top-color: #D91568; }
+  .study-kpi-label { color: #64748B; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+  .study-kpi-value, .kpi-val {
+    color: var(--ink-heading);
+    font-size: clamp(1.08rem, 1.35vw, 1.35rem) !important;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 6px 0;
+    white-space: nowrap !important;
+  }
+  .study-kpi-note { color: #475569; font-size: 12.5px; line-height: 1.5; }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin: 1.2rem 0 1.8rem;
+  }
+  .stage-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #7C3AED;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .stage-card h4 { margin: 0 0 6px; font-size: 15px; color: var(--ink-heading); font-weight: 700; }
+  .stage-card p { margin: 0; font-size: 13.5px; line-height: 1.6; color: #475569; }
+  .stage-pill {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .arch-card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 1.4rem 0 1.8rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    overflow-x: auto;
+  }
+
+  .sim-box {
+    border: 1px solid var(--line);
+    border-top: 4px solid #7C3AED;
+    border-radius: 10px;
+    padding: 22px 24px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    margin: 1.4rem 0 2rem;
+  }
+  .sim-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 1rem 0 1.4rem;
+  }
+  .sim-tab-btn {
+    appearance: none;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .sim-tab-btn:hover { border-color: #7C3AED; color: #0B2038; background: #F5F3FF; }
+  .sim-tab-btn.active { background: #0B2038; color: #FFFFFF; border-color: #0B2038; }
+
+  .gate-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1.2rem;
+  }
+  .gate-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .gate-pass { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+  .gate-fail { background: #FFE4E6; color: #9F1239; border: 1px solid #FDA4AF; }
+  .gate-warn { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 1rem 0 1.2rem;
+  }
+  .kpi-card {
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .kpi-label { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--mute); margin-bottom: 4px; }
+  .kpi-delta { font-size: 12px; color: var(--mute); margin-top: 4px; }
+
+  .split-bar-box {
+    display: flex;
+    width: 100%;
+    min-height: 36px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    margin: 0.8rem 0 1rem;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .split-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sql-details {
+    margin: 1.2rem 0 2rem;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+  .sql-details summary {
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink-heading);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sql-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .sql-code-box {
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-x: auto;
+    margin: 0;
+  }
+  .viz-caption-bar {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: #F8FAFC;
+    border-left: 3px solid #7C3AED;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .study-article table { border-collapse: collapse; width: 100%; background: #FFFFFF; }
+  .study-article th, .study-article td { border-bottom: 1px solid var(--line); padding: 11px 13px; text-align: left; line-height: 1.45; }
+  .study-article th { color: var(--ink-heading); background: #F8FAFC; }
+  .study-article .wrap { overflow-x: auto; margin: 1.2rem 0; }
+  .study-article ul { padding-left: 1.3rem; }
+</style>
 </head>
 <body>
 <header id="header">
   <div class="container header-inner">
-    <div class="logo"><a href="index.html"><img class="brand-mark" src="assets/img/favicon-cs-clean-v3.svg" width="26" height="26" alt="" aria-hidden="true" decoding="async"> Carlos Santos <span class="tagline-pill" data-i18n="tagline_pill">Dados &amp; Analytics</span></a></div>
+    <div class="logo"><a href="index.html">Carlos Santos <span class="tagline-pill" data-i18n="tagline_pill">Dados &amp; Analytics</span></a></div>
     <div class="header-right">
       <nav id="navbar" aria-label="Navegação principal">
         <ul>
@@ -57,91 +296,629 @@
     <div>
       <span class="hero-tag">Estudo 06 · Engenharia Analítica</span>
       <h1 class="study-title">Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade</h1>
-      <div class="hero-role">Contratos explícitos para evitar duplicidade, rejeições silenciosas e Gold inconsistente</div>
-      <p class="hero-summary">Pipeline local em Python e SQL, com 10.000 eventos sintéticos, camadas Bronze/Silver/Gold, quarentena auditável, exportação particionada por data e gates de qualidade/freshness. O teste não mede throughput distribuído nem representa uma operação real.</p>
+      <div class="hero-role">Contratos explícitos em Bronze → Silver → Gold para evitar duplicidade, rejeições silenciosas e publicação contaminada</div>
+      <p class="hero-summary">Pipeline local em Python e SQL, com 10.000 eventos sintéticos, camadas Bronze/Silver/Gold, quarentena auditável, exportação particionada por data e gates de qualidade/freshness. O cenário adverso reprova o gate e bloqueia a publicação Gold; o teste não mede throughput distribuído nem representa uma operação real.</p>
       <div class="hero-cta-group">
-        <a class="btn-serasa" href="#evidencias">Ver evidências e decisão ↓</a>
-        <a class="btn-pill-compact" href="codigo/estudo-06-engenharia-analitica/README.md">Código e reprodução ↗</a>
+        <a class="btn-serasa" href="#simulador-e6">Testar Simulador de Gates ↓</a>
+        <a class="btn-pill-compact" href="https://github.com/carlosfelix06/carlosfelix06.github.io/tree/main/codigo/estudo-06-engenharia-analitica" target="_blank" rel="noopener">Código SQL &amp; Python ↗</a>
+        <a class="btn-pill-compact" href="assets/engenharia/resumo_execucao.json" target="_blank" rel="noopener">JSON Auditoria ↗</a>
       </div>
     </div>
   </div>
 </section>
 <main>
-  <section class="section" style="padding:2.5rem 0 4rem;">
+  <section class="section" style="padding:2rem 0 4rem;">
     <div class="container">
       <div class="study-article">
         <div class="files">
           <span class="label-group"><i class="bi bi-compass"></i> Navegação Interna:</span>
           <a href="estudos.html" class="nav-back"><i class="bi bi-arrow-left"></i> Voltar à Vitrine</a>
-          <a href="#evidencias" class="nav-step">Evidências e decisão ↓</a>
-          <a href="#metodologia" class="nav-step">Método e fronteiras ↓</a>
+          <a href="#sintese-executiva" class="nav-step">Síntese Executiva ↓</a>
+          <a href="#arquitetura-e6" class="nav-step">Ato 1 · Arquitetura Medalhão ↓</a>
+          <a href="#simulador-e6" class="nav-step">Ato 2 · Simulador de Gates ↓</a>
+          <a href="#evidencias" class="nav-step">Ato 3 · Gráficos Interativos ↓</a>
+          <a href="#metodologia" class="nav-step">Método e Fronteiras ↓</a>
         </div>
-        <section id="evidencias" aria-label="Resultados sintéticos e decisão" style="margin-top:1rem;">
-          <h2 class="study-h2">Síntese executiva: replay seguro e qualidade verificável</h2>
-          <p class="study-sub">Resultados calculados no fixture sintético versionado; não representam desempenho de produção.</p>
-          <div class="study-kpis" style="margin:1.2rem 0 1.8rem;"><article class="study-kpi"><div class="study-kpi-label">Eventos sintéticos</div><div class="study-kpi-value">10.000</div><div class="study-kpi-note">Grão de origem: evento técnico gerado.</div></article><article class="study-kpi"><div class="study-kpi-label">Silver aceita</div><div class="study-kpi-value">99,71%</div><div class="study-kpi-note">Gate de qualidade mínimo: 99,5%.</div></article><article class="study-kpi"><div class="study-kpi-label">Replay idempotente</div><div class="study-kpi-value">0 novas</div><div class="study-kpi-note">Inserções na segunda ingestão do mesmo lote.</div></article><article class="study-kpi"><div class="study-kpi-label">p95 de freshness</div><div class="study-kpi-value">854 s</div><div class="study-kpi-note">30 partições de data; SLA didático ≤ 900 s.</div></article></div>
-          <div class="study-note" style="background:#FFFFFF;border:1px solid var(--line);border-left:4px solid #D91568;border-radius:8px;padding:18px 20px;margin:1.8rem 0 2.2rem;">
-            <strong style="color:var(--ink-heading);font-size:14.5px;">Regra de decisão</strong>
-            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink);">Publicar a Gold somente se as reconciliações, o contrato de qualidade e o SLA de freshness passarem; caso contrário, bloquear a saída e manter os registros rejeitados auditáveis.</p>
+
+        <section id="sintese-executiva" class="exec-summary-card" aria-label="Síntese Executiva em Duas Camadas" style="margin: 1.5rem 0 2rem; background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 6px solid #7C3AED; border-radius: 10px; padding: 22px 24px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; padding-bottom: 12px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="background: #7C3AED; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+        <i class="bi bi-lightning-charge-fill"></i> Camada 1
+      </span>
+      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--ink-heading);">Síntese Executiva · Engenharia Analítica, Contratos SQL &amp; Gates</h3>
+    </div>
+    <span style="font-size: 12px; color: var(--mute); font-weight: 600; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 3px 10px; border-radius: 12px;">
+      Leitura Rápida (60s) · Análise Técnica na Camada 2 Abaixo ↓
+    </span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        01 · Problema de Negócio
+      </div>
+      <p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+        Cargas reprocessadas em pipelines append-only dobram métricas silenciosamente (20.198 linhas) e lotes degradados contaminam painéis executivos quando não há quarentena nem gate bloqueante antes da Gold.
+      </p>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #7C3AED; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        02 · Decisão / Ação Prática
+      </div>
+      <p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+        Publicar as 30 partições Gold somente quando reconciliação de massa (100%), contrato de qualidade (≥ 99,5%) e SLA de freshness (≤ 900 s) passarem juntos; abaixo disso, bloquear a Gold e preservar a quarentena auditável.
+      </p>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        03 · Três Indicadores-Chave
+      </div>
+      <ul style="margin: 0; padding-left: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--ink);">
+        <li style='margin-bottom:6px; display:flex; gap:6px;'><strong>•</strong> <span>Bronze idempotente mantém 10.099 registros após replay (+0 inserções vs 20.198 no anti-padrão append-only).</span></li><li style='margin-bottom:6px; display:flex; gap:6px;'><strong>•</strong> <span>Baseline aceita 9.971/10.000 (99,71% · PASS) e publica 90 agregados; incidente (-22 válidos) cai p/ 99,49% (FAIL) e bloqueia a Gold (0 publicadas).</span></li><li style='margin-bottom:6px; display:flex; gap:6px;'><strong>•</strong> <span>Freshness p95 sintético em 854 s (≤ 900 s) prova que SLA de atraso aprovado não autoriza publicação quando a qualidade falha.</span></li>
+      </ul>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #D97706; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        04 · Premissas &amp; Limitações
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--mute);">
+        Experimento 100% sintético local em SQLite e Python; demonstra contratos e gates, mas não mede throughput distribuído, concorrência ou custos de cluster PySpark/Databricks em produção.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+        <!-- KPIs Principais -->
+        <div class="study-kpis" aria-label="Indicadores do baseline sintético"><article class="study-kpi"><div class="study-kpi-label">Eventos sintéticos</div><div class="study-kpi-value">10.000</div><div class="study-kpi-note">Grão de origem: 10.099 linhas brutas (99 cópias) em 30 datas.</div></article><article class="study-kpi"><div class="study-kpi-label">Silver aceita (Baseline)</div><div class="study-kpi-value">99,71%</div><div class="study-kpi-note">Gate de qualidade mínimo: 99,5% (incidente cai p/ 99,49% e bloqueia).</div></article><article class="study-kpi"><div class="study-kpi-label">Replay idempotente</div><div class="study-kpi-value">0 novas</div><div class="study-kpi-note">10.099 linhas após 2ª carga vs 20.198 no anti-padrão append-only.</div></article><article class="study-kpi"><div class="study-kpi-label">p95 de freshness</div><div class="study-kpi-value">854 s</div><div class="study-kpi-note">30 partições Gold (90 linhas); SLA didático ≤ 900 s.</div></article></div>
+
+        <!-- Ato 1: Arquitetura Medalhão & Contrato SQL -->
+        <section id="arquitetura-e6" style="margin-top:2.2rem;">
+          <span class="section-tag">Ato 1 · Arquitetura &amp; Contratos de Dados</span>
+          <h2 class="study-h2">Como o Pipeline Protege a Camada Gold contra Falhas Silenciosas</h2>
+          <p class="study-sub">Em vez de descartar registros inválidos ou sobrescrever históricos, cada camada impõe um contrato verificável com reconciliação fechada de 100% dos 10.099 registros de origem.</p>
+
+          <div class="arch-card" role="img" aria-label="Diagrama da Arquitetura Medalhão: Ingestão Bronze Idempotente, Contrato SQL na Silver com Quarentena Auditável, Gates de Qualidade e Freshness, e Exportação Gold Particionada">
+            <svg viewBox="0 0 1120 250" width="100%" style="min-width:760px; display:block; height:auto;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arrow-e6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748B"/>
+                </marker>
+                <marker id="arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#D91568"/>
+                </marker>
+              </defs>
+              <!-- Ingestão -->
+              <rect x="14" y="42" width="175" height="110" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+              <text x="101" y="68" text-anchor="middle" font-size="11" font-weight="800" fill="#64748B">ENTRADA SINTÉTICA</text>
+              <text x="101" y="92" text-anchor="middle" font-size="15" font-weight="800" fill="#0B2038">10.099 registros</text>
+              <text x="101" y="114" text-anchor="middle" font-size="11.5" fill="#475569">10.000 eventos únicos</text>
+              <text x="101" y="132" text-anchor="middle" font-size="11.5" fill="#475569">+ 99 cópias (30 datas)</text>
+
+              <line x1="189" y1="97" x2="225" y2="97" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-e6)"/>
+
+              <!-- Bronze -->
+              <rect x="230" y="34" width="205" height="126" rx="10" fill="#EFF6FF" stroke="#2878E8" stroke-width="2"/>
+              <text x="332" y="58" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">CAMADA BRONZE</text>
+              <text x="332" y="80" text-anchor="middle" font-size="14" font-weight="800" fill="#0B2038">Replay Idempotente</text>
+              <text x="332" y="102" text-anchor="middle" font-size="11.5" fill="#1E3A8A">PK: source_record_id</text>
+              <text x="332" y="121" text-anchor="middle" font-size="11.5" fill="#1E3A8A">2ª carga: +0 inserções</text>
+              <text x="332" y="140" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">vs 20.198 no Append-Only</text>
+
+              <line x1="435" y1="97" x2="471" y2="97" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-e6)"/>
+
+              <!-- Silver -->
+              <rect x="476" y="24" width="210" height="106" rx="10" fill="#F0FDF4" stroke="#059669" stroke-width="2"/>
+              <text x="581" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#047857">CAMADA SILVER (SQL)</text>
+              <text x="581" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#0B2038">Contrato &amp; Dedup</text>
+              <text x="581" y="92" text-anchor="middle" font-size="11.5" fill="#065F46">Baseline: 9.971 (99,71%)</text>
+              <text x="581" y="111" text-anchor="middle" font-size="11.5" fill="#9F1239">Incidente: 9.949 (99,49%)</text>
+
+              <!-- Quarentena abaixo da Silver -->
+              <line x1="581" y1="130" x2="581" y2="162" stroke="#D91568" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#arrow-pink)"/>
+              <rect x="476" y="166" width="210" height="70" rx="8" fill="#FFF1F2" stroke="#D91568" stroke-width="1.8"/>
+              <text x="581" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="#BE123C">QUARENTENA AUDITÁVEL</text>
+              <text x="581" y="208" text-anchor="middle" font-size="11.5" fill="#881337">99 dupl. + 29 inv. (Base)</text>
+              <text x="581" y="224" text-anchor="middle" font-size="11.5" font-weight="700" fill="#881337">99 dupl. + 51 inv. (Incidente)</text>
+
+              <line x1="686" y1="77" x2="722" y2="77" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-e6)"/>
+
+              <!-- Gates -->
+              <rect x="727" y="24" width="175" height="126" rx="10" fill="#FEFCE8" stroke="#D97706" stroke-width="2"/>
+              <text x="814" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">GATES BLOQUEANTES</text>
+              <text x="814" y="72" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0B2038">1. DQ ≥ 99,50%</text>
+              <text x="814" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0B2038">2. p95 ≤ 900 s</text>
+              <text x="814" y="116" text-anchor="middle" font-size="11" fill="#78350F">3. Reconciliação 100%</text>
+              <text x="814" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#B42318">Falhou 1 → BLOCKED</text>
+
+              <line x1="902" y1="77" x2="936" y2="77" stroke="#64748B" stroke-width="2" marker-end="url(#arrow-e6)"/>
+
+              <!-- Gold -->
+              <rect x="941" y="24" width="165" height="126" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="2"/>
+              <text x="1023" y="48" text-anchor="middle" font-size="11" font-weight="800" fill="#6D28D9">CAMADA GOLD</text>
+              <text x="1023" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0B2038">90 Agregados</text>
+              <text x="1023" y="93" text-anchor="middle" font-size="11.5" fill="#4C1D95">30 partições de data</text>
+              <text x="1023" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Base: PUBLISHED</text>
+              <text x="1023" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#B42318">Incidente: 0 (BLOCKED)</text>
+            </svg>
+          </div>
+
+          <div class="stage-grid">
+            <article class="stage-card" style="border-top-color:#2878E8;">
+              <span class="stage-pill" style="background:#DBEAFE;color:#1E40AF;">Camada 1 · Bronze</span>
+              <h4>Ingestão Imutável &amp; Idempotente</h4>
+              <p>Chave técnica <code>source_record_id</code> ignora reenvios idênticos: reprocessar o lote inteiro mantém exatamente <strong>10.099</strong> linhas (0 duplicações vs 20.198 em append-only).</p>
+            </article>
+            <article class="stage-card" style="border-top-color:#059669;">
+              <span class="stage-pill" style="background:#DCFCE7;color:#166534;">Camada 2 · Silver</span>
+              <h4>Validação de Contrato &amp; Dedup</h4>
+              <p><code>ROW_NUMBER()</code> por <code>event_id</code> garante unicidade de negócio e regras <code>CHECK</code> validam datas, timestamps, valores não negativos e domínios de produto/status.</p>
+            </article>
+            <article class="stage-card" style="border-top-color:#D91568;">
+              <span class="stage-pill" style="background:#FFE4E6;color:#9F1239;">Auditoria · Quarentena</span>
+              <h4>Zero Descarte Silencioso</h4>
+              <p>Cada linha rejeitada entra em <code>silver_quarantine</code> com motivo explícito (<code>duplicate_business_key</code>, <code>invalid_amount</code>, etc.), fechando 100% da reconciliação.</p>
+            </article>
+            <article class="stage-card" style="border-top-color:#7C3AED;">
+              <span class="stage-pill" style="background:#EDE9FE;color:#5B21B6;">Camada 3 · Gold</span>
+              <h4>Publicação Condicionada a Gates</h4>
+              <p>Partições <code>event_date=AAAA-MM-DD</code> (30 dias × 3 produtos = 90 linhas) só são exportadas se DQ ≥ 99,5% e freshness p95 ≤ 900 s forem aprovados simultaneamente.</p>
+            </article>
+          </div>
+
+          <details class="sql-details">
+            <summary><i class="bi bi-code-square" style="color:#7C3AED;"></i> Inspecionar Contratos SQL Reais do Pipeline (<code>silver.sql</code> &amp; <code>gold.sql</code>)</summary>
+            <div class="sql-grid">
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:6px;">sql/silver.sql (Extrato de Validação &amp; Quarentena)</div>
+                <pre class="sql-code-box">WITH ranked AS (
+  SELECT *, ROW_NUMBER() OVER (
+    PARTITION BY event_id ORDER BY source_record_id
+  ) AS business_key_rank
+  FROM bronze_events
+)
+SELECT *, CASE
+  WHEN amount_cents IS NULL OR amount_cents &lt; 0 THEN 'invalid_amount'
+  WHEN status NOT IN ('settled','declined','pending') THEN 'invalid_status'
+  WHEN product NOT IN ('card','transfer','invoice') THEN 'invalid_product'
+  WHEN business_key_rank &gt; 1 THEN 'duplicate_business_key'
+  ELSE NULL
+END AS rejection_reason
+FROM ranked;</pre>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:800;color:#475569;margin-bottom:6px;">sql/gold.sql (Agregado Diário por Produto)</div>
+                <pre class="sql-code-box">CREATE TABLE gold_daily (
+  event_date TEXT NOT NULL,
+  product TEXT NOT NULL,
+  event_count INTEGER NOT NULL,
+  settled_count INTEGER NOT NULL,
+  settled_amount_cents INTEGER NOT NULL,
+  PRIMARY KEY (event_date, product)
+);
+
+INSERT INTO gold_daily
+SELECT event_date, product, COUNT(*) AS event_count,
+       SUM(CASE WHEN status = 'settled' THEN 1 ELSE 0 END),
+       SUM(CASE WHEN status = 'settled' THEN amount_cents ELSE 0 END)
+FROM silver_events
+GROUP BY event_date, product;</pre>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Ato 2: Simulador Interativo de Cenários -->
+        <section id="simulador-e6" style="margin-top:2.2rem;">
+          <span class="section-tag">Ato 2 · Simulador de Governança &amp; Gates</span>
+          <h2 class="study-h2">Simule a Decisão de Publicação sob Reprocessamento e Incidente</h2>
+          <p class="study-sub">Compare ao vivo o comportamento do pipeline no fixture sintético versionado sob três regimes operacionais: Baseline, Incidente de Qualidade (-22 eventos válidos) e Anti-Padrão Append-Only.</p>
+
+          <div class="sim-box">
+            <div class="sim-tabs" id="e6-sim-tabs" role="tablist" aria-label="Cenários do Pipeline">
+              <button type="button" class="sim-tab-btn active" data-e6scen="baseline">1. Baseline Saudável (PASS)</button>
+              <button type="button" class="sim-tab-btn" data-e6scen="incident">2. Incidente de Qualidade (−22 válidos → BLOCKED)</button>
+              <button type="button" class="sim-tab-btn" data-e6scen="append">3. Anti-Padrão Append-Only (Sem Idempotência)</button>
+            </div>
+
+            <div class="gate-strip" id="e6-gate-strip"></div>
+
+            <div class="kpi-grid" id="e6-sim-kpis"></div>
+
+            <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;">Reconciliação de Massa do Lote (100% Auditável):</div>
+            <div class="split-bar-box" id="e6-split-bar"></div>
+
+            <div id="e6-sim-verdict" style="padding:14px 16px;border-radius:8px;background:#F8FAFC;border-left:4px solid #059669;font-size:13.5px;line-height:1.6;color:var(--ink);"></div>
           </div>
         </section>
-        <section id="metodologia" style="margin-top:2.2rem;">
-          <h2 class="study-h2">Método, resultados e fronteiras de validade</h2>
-          <p class="study-sub">Python e SQL da biblioteca padrão em execução local; os seis tópicos incluem protocolo, resultados, conclusão e limites de extrapolação.</p>
-          <section id="etapa-1" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">1</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Resumo executivo</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>Uma carga repetida não deve inflar o resultado, e dados que violam o contrato não devem chegar à métrica publicada. No fixture de 10.000 eventos inteiramente sintéticos, uma chave de origem estável mantém a camada Bronze idempotente; a Silver aceita <strong>9.971 eventos (99,71%)</strong>, encaminha <strong>99 duplicatas de chave de negócio</strong> e <strong>29 eventos inválidos</strong> para quarentena; a Gold fecha <strong>90 agregados em 30 partições por data</strong>. A decisão operacional demonstrada é publicar a Gold somente se os gates de qualidade e freshness passarem.</p></div></section>
-<section id="etapa-2" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">2</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Contexto e dados</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>O gerador versionado cria 10.000 eventos base distribuídos por 30 datas artificiais de novembro de 2026, com três categorias sintéticas de produto, status e valores inteiros em centavos. Para testar os contratos, a carga inclui 99 cópias com novas chaves de origem e 29 eventos base com data, valor ou status inválido. Os identificadores <code>SYN-*</code> não representam clientes nem transações reais; não há download, API ou dado individual.</p></div></section>
-<section id="etapa-3" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">3</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Método e análise</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>O orquestrador Python usa SQLite da biblioteca padrão para executar SQL localmente. <strong>Bronze</strong> preserva o registro de origem com <code>source_record_id</code> como chave primária e ignora uma reingestão do mesmo registro. <strong>Silver</strong> aplica regras explícitas de chave, data, timestamp, valor e domínio categórico; mantém uma linha por <code>event_id</code> e grava cada rejeição com seu motivo. <strong>Gold</strong> agrega por <code>(event_date, product)</code> e exporta arquivos em diretórios <code>event_date=AAAA-MM-DD</code>.</p>
-<p>O benchmark negativo é append-only: anexar duas vezes os mesmos 10.099 registros produziria 20.198 linhas. O gate DQ exige aceitação mínima de <strong>99,5% dos eventos únicos</strong>, e o SLA didático exige latência p95 de ingestão de no máximo <strong>900 segundos</strong>. O resumo audita contagens, reconciliação, replay, partições e os dois gates.</p></div></section>
+
+        <!-- Ato 3: Gráficos Interativos Plotly -->
+        <section id="evidencias" aria-label="Resultados sintéticos e gráficos interativos" style="margin-top:2.4rem;">
+          <span class="section-tag">Ato 3 · Auditoria Visual Interativa</span>
+          <h2 class="study-h2">Evidências Quantitativas: Gates, Replay e Quarentena</h2>
+          <p class="study-sub">Resultados calculados no fixture sintético versionado (<code>resumo_execucao.json</code> e cenário adverso); não representam desempenho de produção distribuída.</p>
+
+          
+<div class="viz-interactive-shell" id="e6-gates-shell">
+  <div class="viz-toolbar">
+    <div class="viz-pills" id="e6-gates-pills" role="tablist" aria-label="Visão do Pipeline Estudo 06">
+      <button type="button" class="viz-pill active" data-e6view="dq_gate">Gate de Qualidade (99,5%)</button>
+      <button type="button" class="viz-pill" data-e6view="replay">Idempotência: Bronze vs Append-Only</button>
+    </div>
+    <span class="viz-hint"><i class="bi bi-cursor"></i> Alterne as visões · Dados do fixture sintético local</span>
+  </div>
+  <div id="e6-gates-chart" class="viz-canvas" style="min-height:370px;"></div>
+  <div class="viz-caption-bar">
+    <strong>Leitura operacional:</strong> O incidente de qualidade reduz a aceitação em apenas <code>0,22 p.p.</code> (<code>99,71% → 99,49%</code>), mas cruza o piso contratual de <code>99,50%</code> e aciona o bloqueio automático da Gold — mesmo com replay idempotente (0 duplicações) e freshness aprovado (854 s ≤ 900 s).
+  </div>
+</div>
+
+          
+<div class="viz-interactive-shell" id="e6-quarantine-shell">
+  <div class="viz-toolbar">
+    <div class="viz-pills" id="e6-quar-pills" role="tablist" aria-label="Visão de Quarentena e Gold">
+      <button type="button" class="viz-pill active" data-e6qview="quarantine">Decomposição da Quarentena</button>
+      <button type="button" class="viz-pill" data-e6qview="gold">Candidatos vs Gold Publicada</button>
+    </div>
+    <span class="viz-hint"><i class="bi bi-shield-check"></i> Reconciliação exata: Aceitos + Quarentena = 10.099</span>
+  </div>
+  <div id="e6-quarantine-chart" class="viz-canvas" style="min-height:360px;"></div>
+  <div class="viz-caption-bar">
+    <strong>Auditoria de quarentena:</strong> Nenhuma linha rejeitada desaparece silenciosamente. No cenário adverso, os 22 eventos corrompidos migram para <code>silver_quarantine</code> (elevando inválidos de <code>29 → 51</code>), mantendo os 90 agregados Gold apenas como diagnóstico interno (<code>0</code> publicados).
+  </div>
+</div>
+
+
+          <div class="study-note" style="background:#FFFFFF;border:1px solid var(--line);border-left:4px solid #D91568;border-radius:8px;padding:18px 20px;margin:1.8rem 0 2.2rem;">
+            <strong style="color:var(--ink-heading);font-size:14.5px;">Regra de decisão operacional</strong>
+            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink);">Publicar a Gold somente se as reconciliações, o contrato de qualidade (≥ 99,5%) e o SLA de freshness (≤ 900 s) passarem simultaneamente; caso contrário, bloquear a saída e manter os registros rejeitados auditáveis em quarentena.</p>
+          </div>
+        </section>
+
+        <!-- Camada 2: Seis Tópicos Canônicos -->
+        <section id="metodologia" style="margin-top:2.4rem;">
+          <span class="section-tag">Camada 2 · Nota Técnica Completa</span>
+          <h2 class="study-h2">Método, Resultados e Fronteiras de Validade</h2>
+          <p class="study-sub">Python e SQL da biblioteca padrão em execução local; os seis tópicos documentam protocolo, reconciliação, conclusão e limites de extrapolação.</p>
+          <section id="etapa-1" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">1</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Resumo executivo</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>A equipe precisa decidir se publica os indicadores diários por produto sem duplicar uma carga reprocessada nem deixar dados inválidos contaminarem a saída. No baseline sintético, Bronze mantém 10.099 registros após replay, Silver aceita <strong>9.971 de 10.000 eventos únicos (99,71%)</strong> e a Gold publica <strong>90 agregados</strong>. Quando 22 valores válidos são corrompidos de forma controlada, a aceitação cai a <strong>99,49%</strong>, abaixo do gate de 99,5%; a decisão correta é bloquear a Gold, ainda que o freshness continue aprovado.</p></div></section>
+<section id="etapa-2" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">2</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Contexto e dados</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>O gerador versionado cria 10.000 eventos base distribuídos por 30 datas artificiais de novembro de 2026, com três categorias sintéticas de produto, status e valores inteiros em centavos. A carga normal inclui 99 cópias com novas chaves de origem e 29 eventos base inválidos. O cenário adverso parte dos mesmos dados e muda para valor negativo os 22 primeiros eventos válidos, totalizando 51 inválidos sem alterar o número de eventos únicos ou as duplicatas. Os identificadores <code>SYN-*</code> não representam clientes nem transações reais; não há download, API ou dado individual.</p></div></section>
+<section id="etapa-3" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">3</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Método e análise</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>O orquestrador Python usa SQLite da biblioteca padrão para executar SQL localmente. <strong>Bronze</strong> preserva o registro de origem com <code>source_record_id</code> como chave primária e ignora uma reingestão do mesmo registro. <strong>Silver</strong> aplica regras explícitas de chave, data, timestamp, valor e domínio categórico; mantém uma linha por <code>event_id</code> e grava cada rejeição com seu motivo. <strong>Gold</strong> agrega por <code>(event_date, product)</code> e exporta arquivos em diretórios <code>event_date=AAAA-MM-DD</code> somente depois da aprovação dos dois gates. <code>gold_candidate_rows</code> é diagnóstico interno; <code>gold_rows</code> e partições publicadas ficam em zero se a publicação for bloqueada.</p>
+<p>O benchmark negativo é append-only: anexar duas vezes os mesmos 10.099 registros produziria 20.198 linhas. O gate DQ exige aceitação mínima de <strong>99,5% dos eventos únicos</strong>, e o SLA didático exige latência p95 de ingestão de no máximo <strong>900 segundos</strong>. O p95 é diferença entre timestamps sintéticos, não duração de execução medida. O resumo audita contagens, reconciliação, replay, candidatos Gold e decisão de publicação.</p></div></section>
 <section id="etapa-4" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">4</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Resultados e interpretação</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><div class="wrap"><table><thead><tr>
-<th>Etapa / controle</th>
-<th class="num">Resultado calculado</th>
-<th class="num">Interpretação</th>
+<th>Controle</th>
+<th class="num">Baseline</th>
+<th class="num">Incidente de qualidade</th>
+<th class="num">Leitura operacional</th>
 </tr></thead><tbody>
 <tr>
-<td>Registros de origem no lote</td>
+<td>Registros de origem</td>
 <td class="num">10.099</td>
-<td class="num">10.000 eventos base + 99 cópias de chave de negócio</td>
+<td class="num">10.099</td>
+<td class="num">Mesma carga e mesmo número de eventos únicos</td>
 </tr>
 <tr>
-<td>Bronze após replay do mesmo lote</td>
-<td class="num">10.099; 0 inserções no replay</td>
-<td class="num">A chave técnica impede recontagem do registro reprocessado</td>
+<td>Bronze após replay / inserções no replay</td>
+<td class="num">10.099 / 0</td>
+<td class="num">10.099 / 0</td>
+<td class="num">Reprocessamento não duplica registros em nenhum cenário</td>
 </tr>
 <tr>
-<td>Append-only após duas cargas</td>
-<td class="num">20.198</td>
-<td class="num">Baseline ingênuo duplica os registros do lote</td>
+<td>Aceitos na Silver</td>
+<td class="num">9.971 (99,71%)</td>
+<td class="num">9.949 (99,49%)</td>
+<td class="num">O incidente cruza o limite de qualidade</td>
 </tr>
 <tr>
-<td>Silver aceita / quarentena</td>
-<td class="num">9.971 / 128</td>
-<td class="num">99 duplicatas + 29 eventos inválidos são contabilizados</td>
+<td>Quarentena: duplicados / inválidos</td>
+<td class="num">99 / 29</td>
+<td class="num">99 / 51</td>
+<td class="num">22 eventos antes válidos passam a violar valor não negativo</td>
 </tr>
 <tr>
-<td>Taxa de aceitação / gate</td>
-<td class="num">99,71% / PASS</td>
-<td class="num">Supera o limite sintético de 99,5%</td>
+<td>Gate de qualidade (mínimo 99,5%)</td>
+<td class="num">PASS</td>
+<td class="num">FAIL</td>
+<td class="num">O controle identifica o lote adverso</td>
 </tr>
 <tr>
-<td>Gold / partições por data</td>
+<td>Freshness p95 / SLA (≤900 s)</td>
+<td class="num">854 / PASS</td>
+<td class="num">854 / PASS</td>
+<td class="num">Métrica de timestamp simulada, sem piora no incidente</td>
+</tr>
+<tr>
+<td>Agregados Gold candidatos</td>
+<td class="num">90</td>
+<td class="num">90</td>
+<td class="num">Consulta local encontra candidatos nos dois casos</td>
+</tr>
+<tr>
+<td>Gold publicada / partições exportadas</td>
 <td class="num">90 / 30</td>
-<td class="num">Grão de Gold: dia do evento × produto</td>
-</tr>
-<tr>
-<td>Latência p95 / SLA</td>
-<td class="num">854 s / PASS</td>
-<td class="num">Abaixo do limite didático de 900 s</td>
+<td class="num">0 / 0 — bloqueada</td>
+<td class="num">Nenhum arquivo Gold é exportado quando o gate falha</td>
 </tr>
 </tbody></table></div>
-<p>As contagens reconciliam integralmente: <code>9.971 + 99 + 29 = 10.099</code>. O p95 é calculado sobre timestamps gerados, não é uma medição de latência de serviço.</p></div></section>
-<section id="etapa-5" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">5</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Conclusão e implicação prática</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>A evidência do fixture confirma três controles úteis de engenharia: chave técnica estável para replay idempotente, quarentena explícita para falhas de contrato e uma Gold cujo grão e partição são declarados. A regra aplicável é <strong>reter a publicação da Gold quando a taxa mínima de qualidade ou o SLA de freshness falhar</strong>, mantendo a trilha de rejeições para correção na origem; não compensar violações com descarte silencioso.</p></div></section>
-<section id="etapa-6" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">6</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Fronteiras de validade e síntese final</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>O estudo prova o comportamento das regras no lote artificial de 10.000 eventos e apenas nesse contexto. SQLite é um executor local; os diretórios por data demonstram particionamento físico de exportação, mas não testam pruning, concorrência ou processamento distribuído. Portanto, não há evidência de throughput, custo ou SLA de PySpark/Databricks em cluster. O limite de aceitação de 99,5% e o SLA de 900 segundos são parâmetros didáticos, não políticas validadas para uma operação específica. Os valores sintéticos não representam faturamento nem impacto financeiro real.</p></div></section>
+<p>No incidente, <code>9.949 aceitos + 99 duplicatas + 51 inválidos = 10.099 registros</code>. O append-only produziria 20.198 linhas após duas cargas. A comparação isola o gate de qualidade: o freshness e o replay continuam aprovados, mas isso não autoriza publicar Gold com aceitação de 99,49%. Os segundos de freshness são dados sintéticos; nenhum tempo operacional ou ganho de desempenho foi medido.</p></div></section>
+<section id="etapa-5" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">5</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Conclusão e implicação prática</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>O experimento demonstra que replay idempotente e freshness aprovado não substituem o controle de qualidade. No baseline, ambos os gates permitem publicar os 90 agregados; no incidente, a taxa de 99,49% reprova o limite de 99,5% e a exportação Gold é bloqueada, embora existam 90 agregados candidatos calculados localmente. A regra operacional é publicar somente quando reconciliação, qualidade e freshness passarem, preservando a quarentena para investigação em vez de descartar violações silenciosamente.</p></div></section>
+<section id="etapa-6" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">6</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Fronteiras de validade e síntese final</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p><strong>Fronteiras de validade e síntese final</strong></p>
+<ul>
+<li><strong>Veredito:</strong> no fixture, replay por chave de origem mantém Bronze estável e o gate de qualidade bloqueia a publicação Gold quando 22 eventos adicionais violam o contrato; o baseline aprovado publica 90 agregados.</li>
+<li><strong>Limites:</strong> SQLite e diretórios particionados demonstram contratos locais, mas não testam pruning, concorrência, processamento distribuído, custos ou SLAs de PySpark/Databricks em cluster; não há evidência de throughput distribuído. Os limites de 99,5% e 900 segundos são didáticos. O p95 é simulado a partir de timestamps e não mede desempenho de execução; valores e eventos não representam operação ou impacto financeiro real.</li>
+<li><strong>Regra aplicável:</strong> reter a Gold se qualquer gate falhar e manter a quarentena auditável; não extrapolar a taxa, o p95 ou os agregados sintéticos para uma operação real.</li>
+</ul></div></section>
         </section>
       </div>
     </div>
   </section>
 </main>
-<footer class="site-footer"><div class="container"><p>&copy; Carlos Santos. Experimento com dados gerados localmente e sem PII.</p></div></footer>
+<footer class="site-footer"><div class="container"><p>&copy; Carlos Santos. Experimento com dados sintéticos gerados localmente e sem PII.</p></div></footer>
+<script>
+(function() {
+  const SCENARIOS = {
+    baseline: {
+      gates: [
+        { label: "Replay Idempotente: PASS (+0 linhas)", cls: "gate-pass" },
+        { label: "Data Quality Gate: PASS (99,71% ≥ 99,50%)", cls: "gate-pass" },
+        { label: "Freshness p95: PASS (854 s ≤ 900 s)", cls: "gate-pass" },
+        { label: "Gold: PUBLISHED (30 partições)", cls: "gate-pass" }
+      ],
+      kpis: [
+        { label: "Bronze após Replay", val: "10.099", delta: "0 novas inserções na 2ª carga" },
+        { label: "Aceitos na Silver", val: "9.971 (99,71%)", delta: "+0,21 p.p. acima do piso de 99,50%" },
+        { label: "Quarentena Auditável", val: "128 registros", delta: "99 duplicatas + 29 inválidos" },
+        { label: "Gold Publicada", val: "90 agregados", delta: "30 partições event_date exportadas" }
+      ],
+      bar: [
+        { pct: 98.73, color: "#059669", text: "Silver Aceitos: 9.971 (98,7%)" },
+        { pct: 0.98, color: "#6A1B9A", text: "99" },
+        { pct: 0.29, color: "#D91568", text: "29" }
+      ],
+      borderColor: "#059669",
+      verdict: "<strong>Decisão: PUBLICAR GOLD.</strong> Reconciliação exata fechada (9.971 aceitos + 99 duplicatas + 29 inválidos = 10.099 registros). Todos os gates passaram e as 30 partições diárias (90 agregados) são exportadas com segurança."
+    },
+    incident: {
+      gates: [
+        { label: "Replay Idempotente: PASS (+0 linhas)", cls: "gate-pass" },
+        { label: "Data Quality Gate: FAIL (99,49% < 99,50%)", cls: "gate-fail" },
+        { label: "Freshness p95: PASS (854 s ≤ 900 s)", cls: "gate-pass" },
+        { label: "Gold: BLOCKED (0 publicadas)", cls: "gate-fail" }
+      ],
+      kpis: [
+        { label: "Bronze após Replay", val: "10.099", delta: "Mesma carga sem duplicação" },
+        { label: "Aceitos na Silver", val: "9.949 (99,49%)", delta: "-0,01 p.p. abaixo do gate de 99,50%" },
+        { label: "Quarentena Auditável", val: "150 registros", delta: "99 duplicatas + 51 inválidos (+22)" },
+        { label: "Gold Publicada", val: "0 (BLOCKED)", delta: "90 candidatos retidos só p/ diagnóstico" }
+      ],
+      bar: [
+        { pct: 98.51, color: "#D97706", text: "Silver Aceitos: 9.949 (Abaixo do Gate)" },
+        { pct: 0.98, color: "#6A1B9A", text: "99" },
+        { pct: 0.51, color: "#B42318", text: "51" }
+      ],
+      borderColor: "#D91568",
+      verdict: "<strong>Decisão: BLOQUEAR GOLD.</strong> 22 valores válidos foram corrompidos para negativos, derrubando a aceitação para 99,49%. Mesmo com replay idempotente e freshness aprovado (854 s), o gate DQ reprova o lote, bloqueia a pasta gold/ e preserva os 150 rejeitados em quarentena."
+    },
+    append: {
+      gates: [
+        { label: "Replay Idempotente: FAIL (+10.099 duplicadas)", cls: "gate-fail" },
+        { label: "Integridade de Volume: CONTAMINADA (2×)", cls: "gate-fail" },
+        { label: "Risco Analítico: Receita & Contagem Dobradas", cls: "gate-warn" }
+      ],
+      kpis: [
+        { label: "Linhas após 2 Cargas", val: "20.198", delta: "+100% de inflação artificial na base" },
+        { label: "Excesso de Duplicação", val: "+10.099 linhas", delta: "Sem PK source_record_id na Bronze" },
+        { label: "Impacto em Indicadores", val: "2× inflados", delta: "Contagens e volumes financeiros dobrados" },
+        { label: "Status de Governança", val: "REPROVADO", delta: "Reprocessar exige limpeza manual" }
+      ],
+      bar: [
+        { pct: 50, color: "#2878E8", text: "1ª Carga: 10.099 linhas (50%)" },
+        { pct: 50, color: "#B42318", text: "2ª Carga Duplicada: +10.099 linhas (50%)" }
+      ],
+      borderColor: "#B42318",
+      verdict: "<strong>Anti-padrão reprovado:</strong> Sem chave técnica de idempotência (source_record_id), um simples retry de orquestrador dobra a tabela Bronze para 20.198 linhas, distorcendo qualquer agregação downstream que não deduplique explicitamente."
+    }
+  };
+
+  function renderScenario(key) {
+    const s = SCENARIOS[key];
+    if (!s) return;
+    const gEl = document.getElementById("e6-gate-strip");
+    const kEl = document.getElementById("e6-sim-kpis");
+    const bEl = document.getElementById("e6-split-bar");
+    const vEl = document.getElementById("e6-sim-verdict");
+    if (gEl) gEl.innerHTML = s.gates.map(g => `<span class="gate-pill ${g.cls}">${g.label}</span>`).join("");
+    if (kEl) kEl.innerHTML = s.kpis.map(k => `<div class="kpi-card"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div><div class="kpi-delta">${k.delta}</div></div>`).join("");
+    if (bEl) bEl.innerHTML = s.bar.map(seg => `<div class="split-seg" style="width:${Math.max(seg.pct, 6)}%;background:${seg.color};" title="${seg.text}">${seg.text}</div>`).join("");
+    if (vEl) {
+      vEl.style.borderLeftColor = s.borderColor;
+      vEl.innerHTML = s.verdict;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll("#e6-sim-tabs .sim-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#e6-sim-tabs .sim-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderScenario(btn.dataset.e6scen);
+      });
+    });
+    renderScenario("baseline");
+  });
+})();
+</script>
+
+<script>
+(function() {
+  const E6_DATA = {"baseline": {"source_records": 10099, "bronze_after_retry": 10099, "append_only_after_retry": 20198, "silver_accepted": 9971, "duplicates": 99, "invalid": 29, "accepted_rate_pct": 99.71, "threshold_pct": 99.5, "gold_candidates": 90, "gold_published": 90, "gold_partitions": 30, "p95_s": 854, "sla_s": 900}, "incident": {"source_records": 10099, "bronze_after_retry": 10099, "append_only_after_retry": 20198, "silver_accepted": 9949, "duplicates": 99, "invalid": 51, "accepted_rate_pct": 99.49, "threshold_pct": 99.5, "gold_candidates": 90, "gold_published": 0, "gold_partitions": 0, "p95_s": 854, "sla_s": 900}};
+  let curGView = "dq_gate";
+  let curQView = "quarantine";
+
+  function renderGates() {
+    if (!window.Plotly) return;
+    const el = document.getElementById("e6-gates-chart");
+    if (!el) return;
+    const isMob = window.innerWidth < 768;
+    const b = E6_DATA.baseline;
+    const inc = E6_DATA.incident;
+
+    if (curGView === "dq_gate") {
+      const traces = [
+        {
+          type: "bar",
+          name: "Taxa de Aceitação Silver (%)",
+          x: ["Baseline Saudável (PASS)", "Incidente de Qualidade (FAIL)"],
+          y: [b.accepted_rate_pct, inc.accepted_rate_pct],
+          marker: { color: ["#059669", "#D91568"], line: { color: "#0B2038", width: 1 } },
+          text: [
+            b.accepted_rate_pct.toFixed(2).replace(".", ",") + "% (PASS · Gold Publicada)",
+            inc.accepted_rate_pct.toFixed(2).replace(".", ",") + "% (FAIL · Gold Bloqueada)"
+          ],
+          textposition: "outside",
+          textfont: { size: isMob ? 10 : 12, color: "#0B2038", family: "Inter, sans-serif" },
+          hovertemplate: "<b>%{x}</b><br>Aceitação Silver: %{y:.2f}%<extra></extra>"
+        },
+        {
+          type: "scatter",
+          mode: "lines",
+          name: "Gate Mínimo de Qualidade (99,50%)",
+          x: ["Baseline Saudável (PASS)", "Incidente de Qualidade (FAIL)"],
+          y: [b.threshold_pct, b.threshold_pct],
+          line: { color: "#0B2038", width: 2.5, dash: "dash" },
+          hovertemplate: "Piso Contratual: 99,50%<extra></extra>"
+        }
+      ];
+      Plotly.react(el, traces, {
+        title: { text: isMob ? "Gate DQ: 99,71% vs 99,49%" : "Gate de Qualidade na Silver: Corte Exato em 99,50% (10.000 eventos únicos)", font: { size: isMob ? 12 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 56, l: 60 },
+        yaxis: { title: "Aceitação Silver (%)", range: [99.0, 100.05], gridcolor: "#E2E8F0", ticksuffix: "%" },
+        legend: { orientation: "h", y: -0.22, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    } else {
+      const traces = [
+        {
+          type: "bar",
+          name: "Linhas após 2 Cargas (Replay)",
+          x: ["Carga Inicial (1ª execução)", "Bronze Idempotente (após Replay)", "Anti-Padrão Append-Only (após Replay)"],
+          y: [b.source_records, b.bronze_after_retry, b.append_only_after_retry],
+          marker: { color: ["#2878E8", "#059669", "#B42318"], line: { color: "#0B2038", width: 1 } },
+          text: ["10.099 linhas", "10.099 linhas (+0 novas)", "20.198 linhas (+100% duplicado)"],
+          textposition: "outside",
+          textfont: { size: isMob ? 10 : 12, color: "#0B2038" },
+          hovertemplate: "<b>%{x}</b><br>Registros: %{y:,}<extra></extra>"
+        }
+      ];
+      Plotly.react(el, traces, {
+        title: { text: isMob ? "Idempotência vs Append-Only" : "Teste de Replay: Bronze com Chave Primária vs Ingestão Append-Only", font: { size: isMob ? 12 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 64, l: 68 },
+        yaxis: { title: "Total de Registros", range: [0, 23500], gridcolor: "#E2E8F0" },
+        showlegend: false
+      }, { responsive: true, displayModeBar: false });
+    }
+  }
+
+  function renderQuarantine() {
+    if (!window.Plotly) return;
+    const el = document.getElementById("e6-quarantine-chart");
+    if (!el) return;
+    const isMob = window.innerWidth < 768;
+    const b = E6_DATA.baseline;
+    const inc = E6_DATA.incident;
+
+    if (curQView === "quarantine") {
+      const traces = [
+        {
+          type: "bar",
+          name: "Duplicatas de Chave de Negócio (event_id)",
+          x: ["Baseline Saudável", "Incidente de Qualidade"],
+          y: [b.duplicates, inc.duplicates],
+          marker: { color: "#6A1B9A" },
+          text: [b.duplicates + " dupl.", inc.duplicates + " dupl."],
+          textposition: "inside",
+          hovertemplate: "<b>%{x}</b><br>Duplicatas: %{y}<extra></extra>"
+        },
+        {
+          type: "bar",
+          name: "Violações de Contrato (amount_cents < 0 / domínio)",
+          x: ["Baseline Saudável", "Incidente de Qualidade"],
+          y: [b.invalid, inc.invalid],
+          marker: { color: "#D91568" },
+          text: [b.invalid + " inv.", inc.invalid + " inv. (+22)"],
+          textposition: "inside",
+          hovertemplate: "<b>%{x}</b><br>Inválidos: %{y}<extra></extra>"
+        }
+      ];
+      Plotly.react(el, traces, {
+        barmode: "stack",
+        title: { text: isMob ? "Quarentena: Baseline vs Incidente" : "Composição Auditável da Quarentena (silver_quarantine)", font: { size: isMob ? 12 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 68, l: 60 },
+        yaxis: { title: "Registros em Quarentena", range: [0, 175], gridcolor: "#E2E8F0" },
+        legend: { orientation: "h", y: -0.25, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    } else {
+      const traces = [
+        {
+          type: "bar",
+          name: "Agregados Gold Candidatos (Diagnóstico)",
+          x: ["Baseline Saudável", "Incidente de Qualidade"],
+          y: [b.gold_candidates, inc.gold_candidates],
+          marker: { color: "#94A3B8" },
+          text: ["90 linhas", "90 linhas"],
+          textposition: "outside"
+        },
+        {
+          type: "bar",
+          name: "Agregados Gold Publicados",
+          x: ["Baseline Saudável", "Incidente de Qualidade"],
+          y: [b.gold_published, inc.gold_published],
+          marker: { color: ["#059669", "#B42318"] },
+          text: ["90 publicadas (30 part.)", "0 publicadas (BLOCKED)"],
+          textposition: "outside"
+        }
+      ];
+      Plotly.react(el, traces, {
+        barmode: "group",
+        title: { text: isMob ? "Gold: Candidatos vs Publicados" : "Proteção de Saída: Agregados Candidatos vs Gold Efetivamente Publicada", font: { size: isMob ? 12 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 68, l: 60 },
+        yaxis: { title: "Linhas Agregadas (event_date × product)", range: [0, 112], gridcolor: "#E2E8F0" },
+        legend: { orientation: "h", y: -0.25, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    }
+  }
+
+  function bootE6() {
+    if (!window.Plotly) return;
+    document.querySelectorAll("#e6-gates-pills .viz-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#e6-gates-pills .viz-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curGView = btn.dataset.e6view;
+        renderGates();
+      });
+    });
+    document.querySelectorAll("#e6-quar-pills .viz-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#e6-quar-pills .viz-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curQView = btn.dataset.e6qview;
+        renderQuarantine();
+      });
+    });
+    renderGates();
+    renderQuarantine();
+  }
+  window.addEventListener("load", bootE6);
+})();
+</script>
+
 <script>
   window.toggleExtraTools = function() {
     const container = document.getElementById('tools-extra-container');
@@ -313,10 +1090,10 @@
     "study06_badge": "Estudo 06 · Engenharia Analítica em Escala",
     "study06_meta": "10.000 eventos sintéticos · SQL + Python",
     "study06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
-    "study06_desc": "Replay idempotente, 99,71% de eventos aceitos e SLA sintético aprovado; os dados não representam operação real nem medem throughput distribuído.",
-    "study06_btn_study": "Ler Estudo e Resultados →",
-    "study06_btn_method": "Código e Método ↗",
-    "study_synthesis_link": "Ver síntese transversal sobre IA →",
+    "study06_desc": "Arquitetura Medalhão local (Bronze → Silver → Quarentena → Gold) com simulador de gates: replay idempotente (0 duplicações vs 20.198), <strong>99,71%</strong> aceitos no baseline e bloqueio automático da Gold sob incidente (99,49%); fixture sintético sem medição de throughput distribuído.",
+    "study06_btn_study": "Ler Estudo e Simulador →",
+    "study06_btn_method": "Código e SQL ↗",
+    "study_synthesis_link": "Ler Estudo 07 · IA, ML e Decisões (Simulador FinOps) →",
     "hero_policy_label": "Concessão de Crédito & IA · 150 mil registros históricos",
     "hero_policy_val": "Aprovação de <strong>49,68%</strong> com P&amp;L simulado de <strong>5,05M u.m.</strong> (+10,9% sobre a regra rígida de 4,55M) e Bad Rate EAD de <strong>1,05%</strong> (perda bruta de 0,69%) →",
     "study03_badge": "Estudo 03 · 138 Bancos + 108 UF-Anos",
@@ -340,7 +1117,7 @@
     "study02_btn_study": "Ler estudo →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Estudos 01–06 e síntese transversal",
+    "sidebar_catalog_link": "Ver Estudos 01–07 completos",
     "catalog_title": "Vitrine de Estudos Analíticos",
     "catalog_sub": "Estudos de caso reais e dados públicos sobre Risco de Crédito, Qualidade de Dados, Resolução de Entidades e Econometria.",
     "catalog_back_home": "← Voltar ao Portfólio Principal",
@@ -377,10 +1154,10 @@
     "cat_card05_desc": "Simulação Otimizada 2D aprova 49,68% com Bad Rate EAD de 1,05% e 5,05M u.m. (+10,9% vs rígida). P&amp;L decomposto em -255k + 14k + 739k (Cluster B @ 7%), com break-even em 75,9% de adesão.",
     "cat_card06_badge": "Estudo 06 · Engenharia Analítica em Escala",
     "cat_card06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
-    "cat_card06_desc": "Pipeline local com dados sintéticos: 99,71% aceitos, replay idempotente e 30 partições diárias; não mede throughput distribuído.",
-    "cat_synthesis_badge": "Síntese transversal · IA e decisões",
+    "cat_card06_desc": "Arquitetura Medalhão local (Python + SQL) com replay idempotente, quarentena auditável e simulador de gates: 99,71% aceitos no baseline vs bloqueio automático da Gold em 99,49%.",
+    "cat_synthesis_badge": "Estudo 07 · IA, ML e Decisões",
     "cat_synthesis_title": "A Inteligência Artificial está realmente melhorando as decisões?",
-    "cat_synthesis_desc": "Síntese de dois benchmarks públicos: ganhos preditivos condicionais, sem inferência de impacto empresarial real.",
+    "cat_synthesis_desc": "Evidências públicas UCI e OpenML + simulador FinOps (Heurística vs ML vs IA Híbrida): trade-offs de ROI, latência (8 ms vs 1.841 ms), adesão ≥ 75,9% e checklist de governança.",
     "cat_btn_read": "Ler estudo →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código e Dados ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código e Resultados ↗",
@@ -398,7 +1175,6 @@
     "study03_kpi3_label": "Painel 108 UF-Anos (OOS 2025)",
     "showcase_btn_json": "Dados JSON",
     "showcase_btn_code_data": "Código e Dados ↗",
-    "study06_btn_method": "Código e Método ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Consultas &amp; ETL",
     "tools_role_pyspark": "Proc. Distribuído",
@@ -559,10 +1335,10 @@
     "study06_badge": "Study 06 · Analytics Engineering at Scale",
     "study06_meta": "10,000 synthetic events · SQL + Python",
     "study06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
-    "study06_desc": "Idempotent replay, 99.71% accepted events and a passing synthetic SLA; data are not operational and do not measure distributed throughput.",
-    "study06_btn_study": "Read Study & Results →",
-    "study06_btn_method": "Code & Method ↗",
-    "study_synthesis_link": "Read the cross-study AI synthesis →",
+    "study06_desc": "Local Medallion architecture (Bronze → Silver → Quarantine → Gold) with interactive gate simulator: idempotent replay (0 duplicates vs 20,198), <strong>99.71%</strong> accepted at baseline and automatic Gold block under incident (99.49%); synthetic fixture without distributed throughput.",
+    "study06_btn_study": "Read Study & Simulator →",
+    "study06_btn_method": "Code & SQL ↗",
+    "study_synthesis_link": "Read Study 07 · AI, ML & Decisions (FinOps Simulator) →",
     "study03_badge": "Study 03 · 138 Banks + 108 State-Years",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Where Banks Charge Most & Why Income Alone Fails to Predict Credit",
@@ -584,7 +1360,7 @@
     "study02_btn_study": "Read study →",
     "study02_btn_sim": "Simulator",
     "study02_btn_code": "Code ↗",
-    "sidebar_catalog_link": "View Studies 01–06 and cross-study synthesis",
+    "sidebar_catalog_link": "View all Studies 01–07",
     "catalog_title": "Analytical Studies Showcase",
     "catalog_sub": "Real-world case studies and open data on Credit Risk, Data Quality, Entity Resolution, and Econometrics.",
     "catalog_back_home": "← Back to Main Portfolio",
@@ -621,10 +1397,10 @@
     "cat_card05_desc": "Optimized 2D simulation approves 49.68% with 1.05% EAD Bad Rate and 5.05M P&amp;L (+10.9% vs rigid). P&amp;L bridge decomposes into -255k + 14k + 739k (Cluster B @ 7%), with a 75.9% acceptance break-even.",
     "cat_card06_badge": "Study 06 · Analytics Engineering at Scale",
     "cat_card06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
-    "cat_card06_desc": "Local pipeline on synthetic data: 99.71% accepted, idempotent replay and 30 daily partitions; distributed throughput is not measured.",
-    "cat_synthesis_badge": "Cross-study synthesis · AI & decisions",
+    "cat_card06_desc": "Local Medallion pipeline (Python + SQL) with idempotent replay, auditable quarantine and gate simulator: 99.71% accepted at baseline vs automatic Gold block at 99.49%.",
+    "cat_synthesis_badge": "Study 07 · AI, ML & Decisions",
     "cat_synthesis_title": "Is Artificial Intelligence Really Improving Decisions?",
-    "cat_synthesis_desc": "Synthesis of two public benchmarks: conditional predictive gains, with no inference of real business impact.",
+    "cat_synthesis_desc": "Public UCI & OpenML benchmarks + FinOps simulator (Heuristics vs ML vs Hybrid AI): ROI trade-offs, latency (8 ms vs 1,841 ms), 75.9% adoption break-even and governance checklist.",
     "cat_btn_read": "Read study →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Code &amp; Data ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Code &amp; Results ↗",
@@ -642,7 +1418,6 @@
     "study03_kpi3_label": "108 State-Year Panel (2025 OOS)",
     "showcase_btn_json": "JSON Data",
     "showcase_btn_code_data": "Code &amp; Data ↗",
-    "study06_btn_method": "Code & Method ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Queries &amp; ETL",
     "tools_role_pyspark": "Distributed Processing",
@@ -803,10 +1578,10 @@
     "study06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
     "study06_meta": "10.000 eventos sintéticos · SQL + Python",
     "study06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
-    "study06_desc": "Reproceso idempotente, 99,71% de eventos aceptados y SLA sintético aprobado; los datos no representan una operación real ni miden throughput distribuido.",
-    "study06_btn_study": "Leer Estudio y Resultados →",
-    "study06_btn_method": "Código y Método ↗",
-    "study_synthesis_link": "Ver la síntesis transversal sobre IA →",
+    "study06_desc": "Arquitectura Medallón local (Bronze → Silver → Cuarentena → Gold) con simulador de gates: reproceso idempotente (0 duplicaciones vs 20.198), <strong>99,71%</strong> aceptados en baseline y bloqueo automático de Gold bajo incidente (99,49%); datos sintéticos sin throughput distribuido.",
+    "study06_btn_study": "Leer Estudio y Simulador →",
+    "study06_btn_method": "Código y SQL ↗",
+    "study_synthesis_link": "Leer Estudio 07 · IA, ML y Decisiones (Simulador FinOps) →",
     "study03_badge": "Estudio 03 · 138 Bancos + 108 UF-Años",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Dónde Cobran Más Caro los Bancos y Por Qué el Ingreso Solo Falla",
@@ -828,7 +1603,7 @@
     "study02_btn_study": "Leer estudio →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Estudios 01–06 y síntesis transversal",
+    "sidebar_catalog_link": "Ver todos los Estudios 01–07",
     "catalog_title": "Vitrina de Estudios Analíticos",
     "catalog_sub": "Casos de estudio reales y datos públicos sobre Riesgo de Crédito, Calidad de Datos, Resolución de Entidades y Econometría.",
     "catalog_back_home": "← Volver al Portafolio Principal",
@@ -865,10 +1640,10 @@
     "cat_card05_desc": "Simulación Optimizada 2D aprueba 49,68% con Bad Rate EAD de 1,05% y 5,05M (+10,9% vs rígida). P&amp;L descompuesto en -255k + 14k + 739k (Cluster B @ 7%), con umbral de 75,9% de aceptación.",
     "cat_card06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
     "cat_card06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
-    "cat_card06_desc": "Pipeline local con datos sintéticos: 99,71% aceptados, reproceso idempotente y 30 particiones diarias; no mide throughput distribuido.",
-    "cat_synthesis_badge": "Síntesis transversal · IA y decisiones",
+    "cat_card06_desc": "Arquitectura Medallón local (Python + SQL) con reproceso idempotente, cuarentena auditable y simulador de gates: 99,71% aceptados en baseline vs bloqueo automático de Gold en 99,49%.",
+    "cat_synthesis_badge": "Estudio 07 · IA, ML y Decisiones",
     "cat_synthesis_title": "¿La Inteligencia Artificial realmente mejora las decisiones?",
-    "cat_synthesis_desc": "Síntesis de dos benchmarks públicos: ganancias predictivas condicionales, sin inferir impacto empresarial real.",
+    "cat_synthesis_desc": "Evidencias públicas UCI y OpenML + simulador FinOps (Heurística vs ML vs IA Híbrida): trade-offs de ROI, latencia (8 ms vs 1.841 ms), umbral de adhesión ≥ 75,9% y checklist de gobernanza.",
     "cat_btn_read": "Leer estudio →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código y Datos ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código y Resultados ↗",
@@ -886,7 +1661,6 @@
     "study03_kpi3_label": "Panel 108 UF-Años (OOS 2025)",
     "showcase_btn_json": "Datos JSON",
     "showcase_btn_code_data": "Código y Datos ↗",
-    "study06_btn_method": "Código y Método ↗",
     "tools_role_python": "Pipelines y ML",
     "tools_role_sql": "Consultas y ETL",
     "tools_role_pyspark": "Procesamiento distribuido",

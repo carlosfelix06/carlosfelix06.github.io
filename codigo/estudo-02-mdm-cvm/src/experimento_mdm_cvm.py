@@ -201,6 +201,9 @@ def analyze_cvm_mdm(records: list[CvmRecord]) -> dict:
         )
 
     multi = {k: v for k, v in by_cnpj.items() if len(v) >= 2}
+    cross_source_entities = sum(
+        len({record.source for record in group}) >= 2 for group in multi.values()
+    )
     conflict_sit = 0
     conflict_date = 0
     conflict_name = 0
@@ -292,7 +295,8 @@ def analyze_cvm_mdm(records: list[CvmRecord]) -> dict:
         "golden_records": golden_count,
         "dedup_reduction_percent": dedup_pct,
         "redundant_records": raw_count - golden_count,
-        "multi_source_entities": len(multi),
+        "multi_record_clusters": len(multi),
+        "multi_source_entities": cross_source_entities,
         "conflict_sit": conflict_sit,
         "conflict_date": conflict_date,
         "conflict_name": conflict_name,
@@ -348,7 +352,10 @@ def generate_figures(summary: dict, out_dirs: list[Path]) -> None:
     plt.close(fig)
 
     # Fig 2: Sobrevivencia (Confianca vs Recencia nos clusters multi-papel CVM) e Pacotes de Retorno
-    multi_n = max(summary["multi_source_entities"], 1)
+    multi_clusters = int(
+        summary.get("multi_record_clusters", summary.get("multi_source_entities", 0))
+    )
+    multi_n = max(multi_clusters, 1)
     top_sources = ["CVM_CIA_ABERTA", "CVM_FI_ADMIN", "CVM_ADM_FII", "CVM_FI_CUSTOD", "CVM_FI_GESTOR"]
     short_labels = ["Cia. Aberta", "Admin. FI", "Admin. FII", "Custod. FI", "Gestor FI"]
     trust_pct = [summary["trust_winner_counts"].get(s, 0) / multi_n * 100 for s in top_sources]
@@ -372,8 +379,14 @@ def generate_figures(summary: dict, out_dirs: list[Path]) -> None:
                 ax1.text(bar.get_x() + bar.get_width() / 2, h + 0.5, f"{h:.0f}%", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#1E293B")
     ax1.set_xticks(x, short_labels, rotation=16, fontsize=8.8)
     ax1.set_ylim(0, max(*trust_pct, *recency_pct) * 1.32)
-    ax1.set_ylabel("% dos clusters multi-papel CVM")
-    ax1.set_title(f"Fonte vencedora em {summary['multi_source_entities']} CNPJs multi-origem", fontsize=10.5, fontweight="bold", color="#0B2038", pad=36)
+    ax1.set_ylabel("% dos clusters CNPJ com 2+ registros")
+    ax1.set_title(
+        f"Fonte vencedora em {multi_clusters} clusters com 2+ registros",
+        fontsize=10.5,
+        fontweight="bold",
+        color="#0B2038",
+        pad=36,
+    )
     ax1.legend(frameon=True, facecolor="#FFFFFF", edgecolor="#CBD5E1", framealpha=0.98, fontsize=8.5, loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=2, borderpad=0.4)
 
     sync = summary["sync_modes"]
@@ -388,7 +401,7 @@ def generate_figures(summary: dict, out_dirs: list[Path]) -> None:
     b2 = ax2.bar(sync_labels, sync_vals, color=["#64748B", "#2878E8", "#D91568"], width=0.52)
     ax2.set_ylim(0, max(sync_vals) * 1.25)
     ax2.set_ylabel("Registros/atributos sincronizados")
-    ax2.set_title("Impacto de retorno às origens nos CNPJs multi-papel", fontsize=10.5, fontweight="bold", color="#0B2038", pad=36)
+    ax2.set_title("Cenários de sincronismo nos clusters com 2+ registros", fontsize=10.5, fontweight="bold", color="#0B2038", pad=36)
     for bar, val in zip(b2, sync_vals):
         ax2.text(bar.get_x() + bar.get_width() / 2, val + max(sync_vals) * 0.02, f"{val:,}", ha="center", fontsize=9.5, fontweight="bold", color="#0B2038")
 

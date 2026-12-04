@@ -1,40 +1,56 @@
 # Estudo 06 · Engenharia Analítica em Escala
 
-## Síntese executiva e decisão prática
+## Pergunta e decisão operacional
 
-Uma nova tentativa de carga não deve duplicar o resultado publicado nem permitir que registros inválidos cheguem às métricas de negócio. Neste experimento inteiramente sintético, uma chave de origem estável mantém a camada Bronze idempotente; a Silver aceita **9.971 de 10.000 eventos únicos (99,71%)**, enquanto separa **99 duplicatas de chave de negócio** e **29 eventos inválidos** em quarentena. A Gold gera **90 agregados em 30 partições por data**. A regra demonstrada é publicar a Gold somente quando o contrato de qualidade e o SLA de ingestão forem aprovados.
+Como decidir se os indicadores diários por produto podem ser publicados sem duplicar uma carga reprocessada nem deixar registros inválidos contaminarem a saída?
 
-## Evidência do experimento
+O pipeline sintético demonstra a decisão: publicar a Gold somente se qualidade e freshness passarem. No baseline, a aceitação Silver é 99,71% (acima do gate didático de 99,5%) e o p95 sintético é 854 s (abaixo do SLA didático de 900 s), então 90 agregados são publicados. No incidente adverso, 22 valores que eram válidos tornam-se negativos; a aceitação cai para 99,49%, o controle de qualidade falha e a Gold é bloqueada, apesar de freshness aprovado.
 
-| Controle | Referência ingênua | Pipeline contratado | Resultado sintético |
-|---|---:|---:|---|
-| Reexecução da mesma carga | 20.198 linhas após anexar o lote duas vezes | 10.099 linhas Bronze; 0 inserções no replay | O replay não altera a contagem Bronze |
-| Qualidade Silver | Não valida domínio nem unicidade de chave de negócio | 9.971 aceitos; 128 registros em quarentena | 99,71% aceitos de 10.000 eventos únicos; gate ≥99,5% |
-| Freshness da ingestão | Sem medição | p95 da latência de evento até ingestão | 854 s frente ao limite demonstrativo de 900 s |
-| Gold e partições | Sem grão ou partição declarados | 90 agregados em 30 diretórios `event_date=AAAA-MM-DD` | Chave Gold: data do evento × produto |
+## Evidência comparável
 
-As contagens reconciliam: `9.971 aceitos + 99 duplicatas + 29 inválidos = 10.099 registros Bronze`. Todos os IDs, datas, status e valores são gerados pelo código com semente fixa; não há dados de clientes nem chamadas de rede. O resultado versionado está em `resultados/resumo_execucao.json`.
+| Controle | Baseline | Incidente de qualidade |
+|---|---:|---:|
+| Eventos únicos / registros de origem | 10.000 / 10.099 | 10.000 / 10.099 |
+| Bronze após replay / inserções no replay | 10.099 / 0 | 10.099 / 0 |
+| Aceitos na Silver | 9.971 (99,71%) | 9.949 (99,49%) |
+| Quarentena: duplicatas / inválidos | 99 / 29 | 99 / 51 |
+| Gate de qualidade (mínimo 99,5%) | PASS | FAIL |
+| Freshness p95 / SLA máximo | 854 / 900 s — PASS | 854 / 900 s — PASS |
+| Agregados Gold candidatos | 90 | 90 |
+| Gold publicada / partições exportadas | 90 / 30 | 0 / 0 — bloqueada |
 
-## Camadas e contratos
+As contagens reconciliam: baseline `9.971 aceitos + 99 duplicatas + 29 inválidos = 10.099`; cenário adverso `9.949 + 99 + 51 = 10.099`. Anexar duas vezes os 10.099 registros por um método append-only criaria 20.198 linhas. O incidente isola o gate DQ: os registros de entrada, a idempotência e o freshness permanecem iguais, mas a queda de 99,71% para 99,49% muda a decisão de publicar para bloquear.
 
-- **Bronze:** preserva cada registro de origem e usa `source_record_id` como chave primária. `INSERT OR IGNORE` torna a repetição do mesmo lote idempotente sem apagar o registro bruto.
-- **Silver:** valida identificador, data, timestamps, valor não negativo e domínios de status/produto. A chave de negócio `event_id` é deduplicada de forma determinística; rejeições ficam em `silver_quarantine` com motivo auditável.
-- **Gold:** agrega eventos aceitos no grão `(event_date, product)`, mantendo quantidades e valores sintéticos de eventos liquidados. A exportação cria um diretório por data.
-- **Observabilidade:** `run_summary.json` registra reconciliação, taxa de aceitação, contagem de replays, número de partições, p95 de latência e resultado dos gates. O gate DQ exige aceitação mínima de 99,5%; o SLA didático de freshness exige p95 de até 900 segundos.
+O pipeline calcula 90 agregados candidatos internamente no cenário adverso para permitir diagnóstico, mas o sumário marca `gold_publication` como `BLOCKED`, registra `gold_rows` e partições publicados como zero e não exporta a pasta `gold/`.
+
+## Camadas e controles
+
+- **Bronze:** preserva os registros recebidos. `source_record_id` é a chave técnica; a reinserção do mesmo lote é ignorada, sem apagar a entrada original.
+- **Silver:** valida identificador, data, timestamps, valor não negativo e domínios de status/produto. Deduplica `event_id` de forma determinística e envia rejeições à quarentena com motivo.
+- **Gold:** agrega eventos aceitos no grão `(event_date, product)`, com contagem de eventos, liquidações e valores sintéticos. Só exporta arquivos particionados por data quando ambos os gates passam.
+- **Observabilidade:** `run_summary.json` reconcilia registros e rejeições, informa inserções no replay, taxa de aceitação, status de cada gate, p95 sintético, agregados candidatos e decisão de publicação.
+- **Gates:** aceitação mínima de 99,5% dos eventos únicos e p95 de freshness de até 900 segundos. São parâmetros demonstrativos, não limites validados para uma operação.
+
+## Dados, método e interpretação
+
+O gerador determinístico cria 10.000 eventos artificiais distribuídos por 30 datas, com três categorias de produto, status e valores inteiros em centavos. A carga normal contém 99 cópias com novas chaves de origem e 29 registros inválidos. O cenário adverso muda para valor negativo os 22 primeiros eventos válidos, resultando em 51 inválidos. IDs `SYN-*`, valores e datas não representam pessoas, transações ou faturamento real; não há dados externos nem chamadas de rede.
+
+Python e SQL da biblioteca padrão executam o experimento localmente, com SQLite em memória. O tempo de freshness é calculado pela diferença entre os timestamps de evento e ingestão **sintetizados**. Não é tempo de execução do pipeline nem medição de latência de serviço. O estudo não compara desempenho em cargas equivalentes e, portanto, não declara ganho de performance.
 
 ## Reproduzir
 
-Requer apenas Python 3.12+ e a biblioteca padrão:
+Requer Python 3.12+ e usa apenas a biblioteca padrão:
 
 ```bash
+python "estudos/202611 - Engenharia Analitica em Escala/src/pipeline_engenharia_analitica.py" --output-dir /tmp/estudo06_baseline
+python "estudos/202611 - Engenharia Analitica em Escala/src/pipeline_engenharia_analitica.py" --scenario quality-incident --output-dir /tmp/estudo06_quality_incident
 python -m pytest "estudos/202611 - Engenharia Analitica em Escala/testes/test_pipeline_engenharia_analitica.py" -v
-python "estudos/202611 - Engenharia Analitica em Escala/src/pipeline_engenharia_analitica.py" --output-dir /tmp/estudo06_pipeline
 ```
 
-O diretório de saída deve estar vazio ou ter sido criado anteriormente por este pipeline. Ele contém `bronze/events.csv`, `silver/events.csv`, a quarentena, os arquivos Gold particionados e o sumário de observabilidade. As transformações executáveis estão em `sql/silver.sql` e `sql/gold.sql`; SQLite é usado como executor local de SQL.
+O diretório de saída deve estar vazio ou ser uma saída anterior deste pipeline. Cada execução produz Bronze, Silver, quarentena e observabilidade; `gold/` só existe quando os gates são aprovados. O arquivo `resultados/resumo_execucao.json` contém a saída versionada do baseline. A saída adversa é reproduzida pelo comando de cenário e verificada numericamente pelo teste de regressão.
 
 ## Fronteiras de validade e síntese final
 
-O experimento prova que, neste lote artificial, a chave de ingestão impede recontagem do mesmo registro, a Silver reconcilia aceitos e rejeitados, e as regras de freshness e qualidade são calculadas de modo reproduzível. A recomendação aplicável é manter a publicação da Gold bloqueada se qualquer gate falhar e preservar rejeições para correção na origem.
+O experimento prova que, nestes dados artificiais, a chave de origem evita recontar o replay e um gate explícito impede a publicação Gold abaixo do limite de qualidade, mesmo com freshness aprovado. A ação aplicável no pipeline demonstrado é manter a Gold retida e a quarentena disponível para investigação quando um contrato falhar.
 
-Os 10 mil eventos são um fixture de teste, não uma amostra de produção. SQLite e diretórios particionados demonstram contratos e organização, mas **não validam throughput distribuído, pruning de partição, concorrência, custos nem SLAs de Databricks/PySpark**. Os limites de 99,5% e 900 segundos são parâmetros didáticos, a latência é sintetizada e os valores monetários não representam moeda real. Não se deve extrapolar esses números para uma operação real.
+SQLite e diretórios particionados validam regras e formatos localmente; não demonstram pruning, concorrência, throughput distribuído, custos nem SLA em PySpark ou Databricks. Os limites de 99,5% e 900 segundos são didáticos. O p95 é simulado a partir de timestamps, e não medido em execução. Nenhuma conclusão de performance, impacto financeiro ou comportamento de produção deve ser extrapolada deste fixture.

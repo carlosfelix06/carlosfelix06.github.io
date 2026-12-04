@@ -74,6 +74,19 @@ def generate_synthetic_events(rows: int = DEFAULT_ROWS) -> list[dict[str, Any]]:
     return events + duplicate_rows
 
 
+def generate_quality_incident_events(
+    rows: int = DEFAULT_ROWS, corrupted_events: int = 22
+) -> list[dict[str, Any]]:
+    """Gera o lote padrão com falha sintética de qualidade reproduzível."""
+    if corrupted_events < 1 or corrupted_events > rows:
+        raise ValueError("corrupted_events deve estar entre 1 e rows.")
+
+    events = generate_synthetic_events(rows)
+    for event in events[:corrupted_events]:
+        event["amount_cents"] = -1
+    return events
+
+
 def _create_bronze_table(connection: sqlite3.Connection) -> None:
     connection.execute(
         """
@@ -152,12 +165,13 @@ def _build_summary(
     acceptance_rate = accepted / unique_events if unique_events else 0.0
     lags = _ingestion_lags(connection)
     p95_lag = _percentile_nearest_rank(lags, 0.95)
-    gold_rows = _count(connection, "SELECT COUNT(*) FROM gold_daily")
-    partitions = _count(
+    gold_candidate_rows = _count(connection, "SELECT COUNT(*) FROM gold_daily")
+    candidate_partitions = _count(
         connection, "SELECT COUNT(DISTINCT event_date) FROM gold_daily"
     )
     dq_pass = acceptance_rate >= DQ_MIN_ACCEPTED_RATE
     freshness_pass = p95_lag <= FRESHNESS_SLA_SECONDS
+    publish_gold = dq_pass and freshness_pass
 
     return {
         "synthetic_events": unique_events,
@@ -175,13 +189,15 @@ def _build_summary(
         "accepted_rate": round(acceptance_rate, 4),
         "accepted_rate_threshold": DQ_MIN_ACCEPTED_RATE,
         "data_quality_gate": "PASS" if dq_pass else "FAIL",
-        "gold_rows": gold_rows,
+        "gold_candidate_rows": gold_candidate_rows,
+        "gold_rows": gold_candidate_rows if publish_gold else 0,
         "partition_key": "event_date",
-        "gold_partitions": partitions,
+        "gold_partitions": candidate_partitions if publish_gold else 0,
+        "gold_publication": "PUBLISHED" if publish_gold else "BLOCKED",
         "ingestion_lag_p95_seconds": p95_lag,
         "freshness_sla_seconds": FRESHNESS_SLA_SECONDS,
         "freshness_sla": "PASS" if freshness_pass else "FAIL",
-        "pipeline_status": "PASS" if dq_pass and freshness_pass else "FAIL",
+        "pipeline_status": "PASS" if publish_gold else "FAIL",
     }
 
 
@@ -311,9 +327,19 @@ def main() -> None:
         description="Executa o pipeline Bronze/Silver/Gold com eventos sintéticos."
     )
     parser.add_argument("--rows", type=int, default=DEFAULT_ROWS)
+    parser.add_argument(
+        "--scenario",
+        choices=("baseline", "quality-incident"),
+        default="baseline",
+    )
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    summary = run_pipeline(args.output_dir, rows=args.rows)
+    events = (
+        generate_quality_incident_events(args.rows)
+        if args.scenario == "quality-incident"
+        else None
+    )
+    summary = run_pipeline(args.output_dir, rows=args.rows, events=events)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
 

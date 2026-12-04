@@ -41,13 +41,39 @@ class AnalyticsPipelineTests(unittest.TestCase):
             self.assertEqual(summary["invalid_events_quarantined"], 29)
             self.assertEqual(summary["accepted_rate"], 0.9971)
             self.assertEqual(summary["data_quality_gate"], "PASS")
+            self.assertEqual(summary["gold_candidate_rows"], 90)
             self.assertEqual(summary["gold_rows"], 90)
             self.assertEqual(summary["gold_partitions"], 30)
+            self.assertEqual(summary["gold_publication"], "PUBLISHED")
             self.assertLessEqual(
                 summary["ingestion_lag_p95_seconds"],
                 summary["freshness_sla_seconds"],
             )
             self.assertEqual(summary["pipeline_status"], "PASS")
+
+    def test_quality_incident_fails_gate_and_blocks_gold_publication(self):
+        events = pipeline.generate_quality_incident_events()
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            output = Path(temporary_directory) / "quality-incident"
+            summary = pipeline.run_pipeline(output, events=events)
+
+        self.assertEqual(summary["synthetic_events"], 10_000)
+        self.assertEqual(summary["source_records"], 10_099)
+        self.assertEqual(summary["silver_accepted"], 9_949)
+        self.assertEqual(summary["silver_quarantined"], 150)
+        self.assertEqual(summary["duplicate_business_keys_quarantined"], 99)
+        self.assertEqual(summary["invalid_events_quarantined"], 51)
+        self.assertEqual(summary["accepted_rate"], 0.9949)
+        self.assertEqual(summary["data_quality_gate"], "FAIL")
+        self.assertEqual(summary["ingestion_lag_p95_seconds"], 854)
+        self.assertEqual(summary["freshness_sla"], "PASS")
+        self.assertEqual(summary["gold_candidate_rows"], 90)
+        self.assertEqual(summary["gold_rows"], 0)
+        self.assertEqual(summary["gold_partitions"], 0)
+        self.assertEqual(summary["gold_publication"], "BLOCKED")
+        self.assertEqual(summary["pipeline_status"], "FAIL")
+        self.assertEqual(summary["silver_accepted"] + summary["silver_quarantined"], 10_099)
+        self.assertFalse((output / "gold").exists())
 
     def test_quality_and_freshness_failures_are_reported_as_blocking(self):
         invalid_event = pipeline.generate_synthetic_events(1)[0]

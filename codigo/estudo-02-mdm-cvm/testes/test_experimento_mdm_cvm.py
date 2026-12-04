@@ -33,6 +33,8 @@ class TestExperimentoMdmCvm(unittest.TestCase):
         data = json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
         self.assertEqual(data["raw_records"], 7905)
         self.assertEqual(data["golden_records"], 6736)
+        self.assertEqual(data["multi_record_clusters"], 813)
+        self.assertEqual(data["multi_source_entities"], 277)
         self.assertAlmostEqual(abs(data["dedup_reduction_percent"]), 14.8, delta=0.1)
         self.assertEqual(data["conflict_sit"], 42)
         self.assertEqual(data["flipped_sit_trust_vs_recency"], 33)
@@ -116,6 +118,8 @@ class TestExperimentoMdmCvm(unittest.TestCase):
         res = mod.analyze_cvm_mdm([rec1, rec2, rec3])
         self.assertEqual(res["raw_records"], 3)
         self.assertEqual(res["golden_records"], 2)
+        self.assertEqual(res["multi_record_clusters"], 1)
+        self.assertEqual(res["multi_source_entities"], 1)
         self.assertAlmostEqual(res["dedup_reduction_percent"], -33.33, delta=0.1)
         self.assertEqual(res["conflict_sit"], 1)
 

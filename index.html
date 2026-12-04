@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/img/favicon-cs-clean-v3.svg">
-<link rel="alternate icon" href="favicon-cs-clean-v3.ico">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon-cs-v2.png">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <title>Carlos Santos | Especialista Sênior em Dados, Analytics &amp; Risco de Crédito</title>
 <meta name="description" content="Portfólio de Carlos Santos, Especialista Sênior em Dados e Analytics: experiência em risco de crédito, qualidade de dados, receita e decisão operacional.">
 <link rel="canonical" href="https://carlosfelix06.github.io/">
@@ -939,7 +939,6 @@ html {
   <div class="container header-inner">
     <div class="logo">
         <a href="index.html">
-          <img class="brand-mark" src="assets/img/favicon-cs-clean-v3.svg" width="26" height="26" alt="" aria-hidden="true" decoding="async">
           Carlos Santos
           <span class="tagline-pill" data-i18n="tagline_pill">Dados &amp; Analytics</span>
         </a>
@@ -1516,18 +1515,18 @@ html {
                 Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade
               </h3>
               <p data-i18n="study06_desc" style="color:var(--ink);font-size:14px;line-height:1.6;margin:0 0 16px">
-                Replay idempotente, 99,71% de eventos aceitos e SLA sintético aprovado; os dados não representam operação real nem medem throughput distribuído.
+                Arquitetura Medalhão local (Bronze → Silver → Quarentena → Gold) com simulador de gates: replay idempotente (0 duplicações vs 20.198), <strong>99,71%</strong> aceitos no baseline e bloqueio automático da Gold sob incidente (99,49%); fixture sintético sem medição de throughput distribuído.
               </p>
               <div style="display:flex;flex-wrap:wrap;gap:10px">
                 <a class="btn-serasa" href="estudo-06-engenharia-analitica.html" data-i18n="study06_btn_study" style="font-size:13.5px;padding:9px 18px;background:#7C3AED;">
-                  Ler Estudo e Resultados →
+                  Ler Estudo e Simulador →
                 </a>
-                <a href="codigo/estudo-06-engenharia-analitica/README.md" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;background:var(--bg);color:var(--ink-heading);border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:13px;text-decoration:none;">
-                  <i class="bi bi-github"></i> <span data-i18n="study06_btn_method">Código e Método ↗</span>
+                <a href="https://github.com/carlosfelix06/carlosfelix06.github.io/tree/main/codigo/estudo-06-engenharia-analitica" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;padding:9px 14px;background:var(--bg);color:var(--ink-heading);border:1px solid var(--line);border-radius:6px;font-weight:600;font-size:13px;text-decoration:none;">
+                  <i class="bi bi-github"></i> <span data-i18n="study06_btn_method">Código e SQL ↗</span>
                 </a>
               </div>
-              <p style="font-size:12px;margin:12px 0 0;">
-                <a href="estudo-ia-decisoes-empresas.html" data-i18n="study_synthesis_link">Ver síntese transversal sobre IA →</a>
+              <p style="font-size:12.5px;margin:12px 0 0;font-weight:600;">
+                <a href="estudo-ia-decisoes-empresas.html" data-i18n="study_synthesis_link">Ler Estudo 07 · IA, ML e Decisões (Simulador FinOps) →</a>
               </p>
             </div>
           </article>
@@ -1698,7 +1697,7 @@ html {
 
             <div class="sidebar-footer">
               <a href="estudos.html" class="sidebar-catalog-btn">
-                <span data-i18n="sidebar_catalog_link">Ver Estudos 01–06 e síntese transversal</span>
+                <span data-i18n="sidebar_catalog_link">Ver Estudos 01–07 completos</span>
                 <i class="bi bi-arrow-right"></i>
               </a>
             </div>
@@ -1929,10 +1928,10 @@ html {
     "study06_badge": "Estudo 06 · Engenharia Analítica em Escala",
     "study06_meta": "10.000 eventos sintéticos · SQL + Python",
     "study06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
-    "study06_desc": "Replay idempotente, 99,71% de eventos aceitos e SLA sintético aprovado; os dados não representam operação real nem medem throughput distribuído.",
-    "study06_btn_study": "Ler Estudo e Resultados →",
-    "study06_btn_method": "Código e Método ↗",
-    "study_synthesis_link": "Ver síntese transversal sobre IA →",
+    "study06_desc": "Arquitetura Medalhão local (Bronze → Silver → Quarentena → Gold) com simulador de gates: replay idempotente (0 duplicações vs 20.198), <strong>99,71%</strong> aceitos no baseline e bloqueio automático da Gold sob incidente (99,49%); fixture sintético sem medição de throughput distribuído.",
+    "study06_btn_study": "Ler Estudo e Simulador →",
+    "study06_btn_method": "Código e SQL ↗",
+    "study_synthesis_link": "Ler Estudo 07 · IA, ML e Decisões (Simulador FinOps) →",
     "hero_policy_label": "Concessão de Crédito & IA · 150 mil registros históricos",
     "hero_policy_val": "Aprovação de <strong>49,68%</strong> com P&amp;L simulado de <strong>5,05M u.m.</strong> (+10,9% sobre a regra rígida de 4,55M) e Bad Rate EAD de <strong>1,05%</strong> (perda bruta de 0,69%) →",
     "study03_badge": "Estudo 03 · 138 Bancos + 108 UF-Anos",
@@ -1956,7 +1955,7 @@ html {
     "study02_btn_study": "Ler estudo →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Estudos 01–06 e síntese transversal",
+    "sidebar_catalog_link": "Ver Estudos 01–07 completos",
     "catalog_title": "Vitrine de Estudos Analíticos",
     "catalog_sub": "Estudos de caso reais e dados públicos sobre Risco de Crédito, Qualidade de Dados, Resolução de Entidades e Econometria.",
     "catalog_back_home": "← Voltar ao Portfólio Principal",
@@ -1993,10 +1992,10 @@ html {
     "cat_card05_desc": "Simulação Otimizada 2D aprova 49,68% com Bad Rate EAD de 1,05% e 5,05M u.m. (+10,9% vs rígida). P&amp;L decomposto em -255k + 14k + 739k (Cluster B @ 7%), com break-even em 75,9% de adesão.",
     "cat_card06_badge": "Estudo 06 · Engenharia Analítica em Escala",
     "cat_card06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
-    "cat_card06_desc": "Pipeline local com dados sintéticos: 99,71% aceitos, replay idempotente e 30 partições diárias; não mede throughput distribuído.",
-    "cat_synthesis_badge": "Síntese transversal · IA e decisões",
+    "cat_card06_desc": "Arquitetura Medalhão local (Python + SQL) com replay idempotente, quarentena auditável e simulador de gates: 99,71% aceitos no baseline vs bloqueio automático da Gold em 99,49%.",
+    "cat_synthesis_badge": "Estudo 07 · IA, ML e Decisões",
     "cat_synthesis_title": "A Inteligência Artificial está realmente melhorando as decisões?",
-    "cat_synthesis_desc": "Síntese de dois benchmarks públicos: ganhos preditivos condicionais, sem inferência de impacto empresarial real.",
+    "cat_synthesis_desc": "Evidências públicas UCI e OpenML + simulador FinOps (Heurística vs ML vs IA Híbrida): trade-offs de ROI, latência (8 ms vs 1.841 ms), adesão ≥ 75,9% e checklist de governança.",
     "cat_btn_read": "Ler estudo →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código e Dados ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código e Resultados ↗",
@@ -2014,7 +2013,6 @@ html {
     "study03_kpi3_label": "Painel 108 UF-Anos (OOS 2025)",
     "showcase_btn_json": "Dados JSON",
     "showcase_btn_code_data": "Código e Dados ↗",
-    "study06_btn_method": "Código e Método ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Consultas &amp; ETL",
     "tools_role_pyspark": "Proc. Distribuído",
@@ -2175,10 +2173,10 @@ html {
     "study06_badge": "Study 06 · Analytics Engineering at Scale",
     "study06_meta": "10,000 synthetic events · SQL + Python",
     "study06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
-    "study06_desc": "Idempotent replay, 99.71% accepted events and a passing synthetic SLA; data are not operational and do not measure distributed throughput.",
-    "study06_btn_study": "Read Study & Results →",
-    "study06_btn_method": "Code & Method ↗",
-    "study_synthesis_link": "Read the cross-study AI synthesis →",
+    "study06_desc": "Local Medallion architecture (Bronze → Silver → Quarantine → Gold) with interactive gate simulator: idempotent replay (0 duplicates vs 20,198), <strong>99.71%</strong> accepted at baseline and automatic Gold block under incident (99.49%); synthetic fixture without distributed throughput.",
+    "study06_btn_study": "Read Study & Simulator →",
+    "study06_btn_method": "Code & SQL ↗",
+    "study_synthesis_link": "Read Study 07 · AI, ML & Decisions (FinOps Simulator) →",
     "study03_badge": "Study 03 · 138 Banks + 108 State-Years",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Where Banks Charge Most & Why Income Alone Fails to Predict Credit",
@@ -2200,7 +2198,7 @@ html {
     "study02_btn_study": "Read study →",
     "study02_btn_sim": "Simulator",
     "study02_btn_code": "Code ↗",
-    "sidebar_catalog_link": "View Studies 01–06 and cross-study synthesis",
+    "sidebar_catalog_link": "View all Studies 01–07",
     "catalog_title": "Analytical Studies Showcase",
     "catalog_sub": "Real-world case studies and open data on Credit Risk, Data Quality, Entity Resolution, and Econometrics.",
     "catalog_back_home": "← Back to Main Portfolio",
@@ -2237,10 +2235,10 @@ html {
     "cat_card05_desc": "Optimized 2D simulation approves 49.68% with 1.05% EAD Bad Rate and 5.05M P&amp;L (+10.9% vs rigid). P&amp;L bridge decomposes into -255k + 14k + 739k (Cluster B @ 7%), with a 75.9% acceptance break-even.",
     "cat_card06_badge": "Study 06 · Analytics Engineering at Scale",
     "cat_card06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
-    "cat_card06_desc": "Local pipeline on synthetic data: 99.71% accepted, idempotent replay and 30 daily partitions; distributed throughput is not measured.",
-    "cat_synthesis_badge": "Cross-study synthesis · AI & decisions",
+    "cat_card06_desc": "Local Medallion pipeline (Python + SQL) with idempotent replay, auditable quarantine and gate simulator: 99.71% accepted at baseline vs automatic Gold block at 99.49%.",
+    "cat_synthesis_badge": "Study 07 · AI, ML & Decisions",
     "cat_synthesis_title": "Is Artificial Intelligence Really Improving Decisions?",
-    "cat_synthesis_desc": "Synthesis of two public benchmarks: conditional predictive gains, with no inference of real business impact.",
+    "cat_synthesis_desc": "Public UCI & OpenML benchmarks + FinOps simulator (Heuristics vs ML vs Hybrid AI): ROI trade-offs, latency (8 ms vs 1,841 ms), 75.9% adoption break-even and governance checklist.",
     "cat_btn_read": "Read study →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Code &amp; Data ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Code &amp; Results ↗",
@@ -2258,7 +2256,6 @@ html {
     "study03_kpi3_label": "108 State-Year Panel (2025 OOS)",
     "showcase_btn_json": "JSON Data",
     "showcase_btn_code_data": "Code &amp; Data ↗",
-    "study06_btn_method": "Code & Method ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Queries &amp; ETL",
     "tools_role_pyspark": "Distributed Processing",
@@ -2419,10 +2416,10 @@ html {
     "study06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
     "study06_meta": "10.000 eventos sintéticos · SQL + Python",
     "study06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
-    "study06_desc": "Reproceso idempotente, 99,71% de eventos aceptados y SLA sintético aprobado; los datos no representan una operación real ni miden throughput distribuido.",
-    "study06_btn_study": "Leer Estudio y Resultados →",
-    "study06_btn_method": "Código y Método ↗",
-    "study_synthesis_link": "Ver la síntesis transversal sobre IA →",
+    "study06_desc": "Arquitectura Medallón local (Bronze → Silver → Cuarentena → Gold) con simulador de gates: reproceso idempotente (0 duplicaciones vs 20.198), <strong>99,71%</strong> aceptados en baseline y bloqueo automático de Gold bajo incidente (99,49%); datos sintéticos sin throughput distribuido.",
+    "study06_btn_study": "Leer Estudio y Simulador →",
+    "study06_btn_method": "Código y SQL ↗",
+    "study_synthesis_link": "Leer Estudio 07 · IA, ML y Decisiones (Simulador FinOps) →",
     "study03_badge": "Estudio 03 · 138 Bancos + 108 UF-Años",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Dónde Cobran Más Caro los Bancos y Por Qué el Ingreso Solo Falla",
@@ -2444,7 +2441,7 @@ html {
     "study02_btn_study": "Leer estudio →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Estudios 01–06 y síntesis transversal",
+    "sidebar_catalog_link": "Ver todos los Estudios 01–07",
     "catalog_title": "Vitrina de Estudios Analíticos",
     "catalog_sub": "Casos de estudio reales y datos públicos sobre Riesgo de Crédito, Calidad de Datos, Resolución de Entidades y Econometría.",
     "catalog_back_home": "← Volver al Portafolio Principal",
@@ -2481,10 +2478,10 @@ html {
     "cat_card05_desc": "Simulación Optimizada 2D aprueba 49,68% con Bad Rate EAD de 1,05% y 5,05M (+10,9% vs rígida). P&amp;L descompuesto en -255k + 14k + 739k (Cluster B @ 7%), con umbral de 75,9% de aceptación.",
     "cat_card06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
     "cat_card06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
-    "cat_card06_desc": "Pipeline local con datos sintéticos: 99,71% aceptados, reproceso idempotente y 30 particiones diarias; no mide throughput distribuido.",
-    "cat_synthesis_badge": "Síntesis transversal · IA y decisiones",
+    "cat_card06_desc": "Arquitectura Medallón local (Python + SQL) con reproceso idempotente, cuarentena auditable y simulador de gates: 99,71% aceptados en baseline vs bloqueo automático de Gold en 99,49%.",
+    "cat_synthesis_badge": "Estudio 07 · IA, ML y Decisiones",
     "cat_synthesis_title": "¿La Inteligencia Artificial realmente mejora las decisiones?",
-    "cat_synthesis_desc": "Síntesis de dos benchmarks públicos: ganancias predictivas condicionales, sin inferir impacto empresarial real.",
+    "cat_synthesis_desc": "Evidencias públicas UCI y OpenML + simulador FinOps (Heurística vs ML vs IA Híbrida): trade-offs de ROI, latencia (8 ms vs 1.841 ms), umbral de adhesión ≥ 75,9% y checklist de gobernanza.",
     "cat_btn_read": "Leer estudio →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código y Datos ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código y Resultados ↗",
@@ -2502,7 +2499,6 @@ html {
     "study03_kpi3_label": "Panel 108 UF-Años (OOS 2025)",
     "showcase_btn_json": "Datos JSON",
     "showcase_btn_code_data": "Código y Datos ↗",
-    "study06_btn_method": "Código y Método ↗",
     "tools_role_python": "Pipelines y ML",
     "tools_role_sql": "Consultas y ETL",
     "tools_role_pyspark": "Procesamiento distribuido",

@@ -3,28 +3,221 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" type="image/svg+xml" href="assets/img/favicon-cs-clean-v3.svg">
-<link rel="alternate icon" href="favicon-cs-clean-v3.ico">
-<link rel="apple-touch-icon" href="assets/img/apple-touch-icon-cs-v2.png">
-<title>A Inteligência Artificial está realmente melhorando as decisões? | Carlos Santos</title>
-<meta name="description" content="Síntese de evidências públicas sobre aprendizado de máquina, qualidade de dados e decisões de crédito, com fronteiras explícitas sobre o que os experimentos não provam.">
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+<link rel="alternate icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<title>Estudo 07 · A Inteligência Artificial está realmente melhorando as decisões? | Carlos Santos</title>
+<meta name="description" content="Estudo 07: evidências públicas (UCI e OpenML) e laboratório FinOps (Heurística vs ML Tradicional vs IA Híbrida) sobre quando modelos realmente melhoram decisões de crédito.">
 <link rel="canonical" href="https://carlosfelix06.github.io/estudo-ia-decisoes-empresas.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="A Inteligência Artificial está realmente melhorando as decisões? | Carlos Santos">
-<meta property="og:description" content="Dois benchmarks públicos mostram ganhos preditivos condicionais, não o efeito de implantar IA em empresas reais.">
+<meta property="og:title" content="Estudo 07 · A Inteligência Artificial está realmente melhorando as decisões? | Carlos Santos">
+<meta property="og:description" content="Benchmarks públicos UCI e OpenML + simulador FinOps Heurística vs ML vs IA Híbrida: ganhos preditivos condicionais, trade-off de latência/ROI e regra de governança.">
 <meta property="og:url" content="https://carlosfelix06.github.io/estudo-ia-decisoes-empresas.html">
 <meta property="og:image" content="https://carlosfelix06.github.io/assets/img/vitrine_estudo_06_ia_decisoes.svg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="A Inteligência Artificial está realmente melhorando as decisões? | Carlos Santos">
-<meta name="twitter:description" content="Dois benchmarks públicos mostram ganhos preditivos condicionais, não o efeito de implantar IA em empresas reais.">
+<meta name="twitter:title" content="Estudo 07 · A Inteligência Artificial está realmente melhorando as decisões? | Carlos Santos">
+<meta name="twitter:description" content="Benchmarks públicos UCI e OpenML + simulador FinOps Heurística vs ML vs IA Híbrida: ganhos preditivos condicionais, trade-off de latência/ROI e regra de governança.">
 <meta name="twitter:image" content="https://carlosfelix06.github.io/assets/img/vitrine_estudo_06_ia_decisoes.svg">
 <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.css">
 <link rel="stylesheet" href="assets/css/style.css?v=20261116_pillfix">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-basic-dist-min@2.35.2/plotly-basic.min.js" defer></script>
+<style>
+  /* Hero Compact Study */
+  #hero {
+    padding: 82px 0 38px !important;
+    background: linear-gradient(135deg, #0B2038 0%, #1E3A8A 55%, #831843 100%);
+  }
+  #hero h1, #hero h1.study-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.85rem) !important;
+    line-height: 1.22 !important;
+    letter-spacing: -0.3px !important;
+    margin: 0 0 10px !important;
+    font-weight: 800 !important;
+    max-width: 44ch;
+  }
+  .hero-role {
+    font-size: 1.02rem !important;
+    line-height: 1.4 !important;
+    margin: 0 0 12px !important;
+    color: #CBD5E1;
+  }
+  .hero-summary {
+    font-size: 14.5px !important;
+    line-height: 1.52 !important;
+    margin: 0 0 18px !important;
+    max-width: 62ch;
+  }
+
+  body { color: var(--ink); background: var(--bg); font-family: var(--sans); }
+  h2, h3 { color: var(--ink-heading); }
+  .study-article { max-width: 1320px; margin: 0 auto; }
+  .study-article p { color: var(--ink); line-height: 1.75; font-size: 15px; margin: 0.9em 0; }
+  .section-tag { display: inline-block; margin-bottom: 6px; color: #D91568; font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; }
+  .study-h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: 1.55rem; font-weight: 800; color: var(--ink-heading); letter-spacing: -0.3px; }
+  .study-sub { margin: 0 0 20px; color: var(--mute); font-size: 14.5px; line-height: 1.55; }
+
+  .study-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 1.2rem 0 2rem;
+  }
+  .study-kpi {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #D91568;
+    border-radius: 8px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    box-sizing: border-box;
+  }
+  .study-kpi:nth-child(2) { border-top-color: #059669; }
+  .study-kpi:nth-child(3) { border-top-color: #2878E8; }
+  .study-kpi:nth-child(4) { border-top-color: #6A1B9A; }
+  .study-kpi-label { color: #64748B; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
+  .study-kpi-value, .kpi-val {
+    color: var(--ink-heading);
+    font-size: clamp(1.05rem, 1.3vw, 1.32rem) !important;
+    font-weight: 800;
+    line-height: 1.3;
+    margin: 6px 0;
+    white-space: nowrap !important;
+  }
+  .study-kpi-note { color: #475569; font-size: 12.5px; line-height: 1.5; }
+
+  .sim-box {
+    border: 1px solid var(--line);
+    border-top: 4px solid #D91568;
+    border-radius: 10px;
+    padding: 22px 24px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+    margin: 1.4rem 0 2rem;
+  }
+  .sim-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0.8rem 0 1.3rem;
+  }
+  .sim-tab-btn {
+    appearance: none;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    color: #334155;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .sim-tab-btn:hover { border-color: #D91568; color: #0B2038; background: #FFF1F2; }
+  .sim-tab-btn.active { background: #0B2038; color: #FFFFFF; border-color: #0B2038; }
+
+  .paradigm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-bottom: 1.2rem;
+  }
+  .paradigm-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #64748B;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .paradigm-card.is-winner {
+    background: #F0FDF4;
+    border-color: #86EFAC;
+    box-shadow: 0 2px 8px rgba(5, 150, 105, 0.08);
+  }
+  .paradigm-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .paradigm-title { font-size: 14px; font-weight: 800; color: var(--ink-heading); }
+  .winner-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #059669;
+    color: #FFFFFF;
+  }
+  .paradigm-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .paradigm-m {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .paradigm-m span { display: block; font-size: 10.5px; color: #64748B; font-weight: 700; text-transform: uppercase; }
+  .paradigm-m strong { font-size: 13.5px; color: #0B2038; }
+
+  .gate-checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 1rem 0 1.4rem;
+  }
+  .gate-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 13px 15px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .gate-check-item:hover { border-color: #2878E8; background: #EFF6FF; }
+  .gate-check-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: #059669;
+    flex-shrink: 0;
+  }
+  .gate-check-item strong { display: block; font-size: 13.5px; color: #0B2038; margin-bottom: 3px; }
+  .gate-check-item span { display: block; font-size: 12.5px; color: #475569; line-height: 1.45; }
+
+  .viz-caption-bar {
+    margin-top: 12px;
+    padding: 11px 14px;
+    background: #F8FAFC;
+    border-left: 3px solid #D91568;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  .study-figure { margin: 1.4rem 0; padding: 16px; background: #FFFFFF; border: 1px solid var(--line); border-radius: 8px; }
+  .study-figure img { width: 100%; height: auto; display: block; }
+  .study-figure figcaption { margin-top: 10px; color: var(--mute); font-size: 13px; line-height: 1.5; }
+  .study-article table { border-collapse: collapse; width: 100%; background: #FFFFFF; }
+  .study-article th, .study-article td { border-bottom: 1px solid var(--line); padding: 11px 13px; text-align: left; line-height: 1.45; }
+  .study-article th { color: var(--ink-heading); background: #F8FAFC; }
+  .study-article .wrap { overflow-x: auto; margin: 1.2rem 0; }
+  .study-article ul { padding-left: 1.3rem; }
+</style>
 </head>
 <body>
 <header id="header">
   <div class="container header-inner">
-    <div class="logo"><a href="index.html"><img class="brand-mark" src="assets/img/favicon-cs-clean-v3.svg" width="26" height="26" alt="" aria-hidden="true" decoding="async"> Carlos Santos <span class="tagline-pill" data-i18n="tagline_pill">Dados &amp; Analytics</span></a></div>
+    <div class="logo"><a href="index.html">Carlos Santos <span class="tagline-pill" data-i18n="tagline_pill">Dados &amp; Analytics</span></a></div>
     <div class="header-right">
       <nav id="navbar" aria-label="Navegação principal">
         <ul>
@@ -55,54 +248,215 @@
 <section id="hero">
   <div class="container hero-grid">
     <div>
-      <span class="hero-tag">Síntese transversal · Evidência pública e decisão</span>
+      <span class="hero-tag">Estudo 07 · Inteligência Artificial, ML &amp; Decisões</span>
       <h1 class="study-title">A Inteligência Artificial está realmente melhorando as decisões?</h1>
-      <div class="hero-role">O que dois benchmarks de crédito permitem — e não permitem — concluir sobre IA</div>
+      <div class="hero-role">Evidência pública (UCI &amp; OpenML) + Laboratório FinOps comparando Heurística, Machine Learning e IA Híbrida</div>
       <p class="hero-summary">Síntese de resultados separados dos Estudos 01 (UCI, qualidade de dados) e 05 (OpenML 46929, política de crédito). Os experimentos mostram ganhos preditivos e simulações econômicas condicionais, mas não medem adoção nem resultados de empresas em produção.</p>
       <div class="hero-cta-group">
-        <a class="btn-serasa" href="#evidencias">Ver evidências e decisão ↓</a>
+        <a class="btn-serasa" href="#simulador-finops">Abrir Simulador FinOps ↓</a>
+        <a class="btn-pill-compact" href="https://github.com/carlosfelix06/carlosfelix06.github.io/tree/main/codigo/sintese-ia-decisoes" target="_blank" rel="noopener">Código &amp; Simulador ↗</a>
         <a class="btn-pill-compact" href="estudos.html">Vitrine de Estudos ↗</a>
       </div>
     </div>
   </div>
 </section>
 <main>
-  <section class="section" style="padding:2.5rem 0 4rem;">
+  <section class="section" style="padding:2rem 0 4rem;">
     <div class="container">
       <div class="study-article">
         <div class="files">
           <span class="label-group"><i class="bi bi-compass"></i> Navegação Interna:</span>
           <a href="estudos.html" class="nav-back"><i class="bi bi-arrow-left"></i> Voltar à Vitrine</a>
-          <a href="#evidencias" class="nav-step">Evidências e decisão ↓</a>
-          <a href="#metodologia" class="nav-step">Método e fronteiras ↓</a>
+          <a href="#sintese-executiva" class="nav-step">Síntese Executiva ↓</a>
+          <a href="#evidencias" class="nav-step">Ato 1 · Benchmarks Públicos ↓</a>
+          <a href="#simulador-finops" class="nav-step">Ato 2 · Simulador FinOps ↓</a>
+          <a href="#checklist-governanca" class="nav-step">Ato 3 · Regra de Decisão ↓</a>
+          <a href="#metodologia" class="nav-step">Método e Fronteiras ↓</a>
         </div>
-        <section id="evidencias" aria-label="Evidências quantitativas e conclusão" style="margin-top:1rem;">
-          <h2 class="study-h2">Síntese executiva: o ganho depende da decisão</h2>
-          <p class="study-sub">Em duas tarefas diferentes, os resultados indicam limites distintos: dados degradados prejudicam o modelo; um ganho de AUC não garante, sozinho, valor econômico.</p>
-          <div class="study-kpis" style="margin:1.2rem 0 1.8rem;">
-            <article class="study-kpi">
-              <div class="study-kpi-label">UCI · Choque de dados simulado</div>
-              <div class="study-kpi-value" style="color:#B42318;">AUC 0,7853 → 0,7034</div>
-              <div class="study-kpi-note">Queda sob falha de 50% no ETL de variáveis comportamentais após o deploy.</div>
-            </article>
-            <article class="study-kpi">
-              <div class="study-kpi-label">OpenML · Incremento sobre RF</div>
-              <div class="study-kpi-value" style="color:#0284C7;">AUC +0,0071</div>
-              <div class="study-kpi-note">Combinação 2D no teste OOS; o P&amp;L depende de premissas comerciais.</div>
-            </article>
+
+        <section id="sintese-executiva" class="exec-summary-card" aria-label="Síntese Executiva em Duas Camadas" style="margin: 1.5rem 0 2rem; background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 6px solid #D91568; border-radius: 10px; padding: 22px 24px; box-shadow: 0 2px 10px rgba(15,23,42,0.04);">
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid #F1F5F9; padding-bottom: 12px;">
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="background: #D91568; color: #FFFFFF; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;">
+        <i class="bi bi-lightning-charge-fill"></i> Camada 1
+      </span>
+      <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--ink-heading);">Síntese Executiva · Estudo 07 · IA, Machine Learning &amp; Decisões</h3>
+    </div>
+    <span style="font-size: 12px; color: var(--mute); font-weight: 600; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 3px 10px; border-radius: 12px;">
+      Leitura Rápida (60s) · Análise Técnica na Camada 2 Abaixo ↓
+    </span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px;">
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        01 · Problema de Negócio
+      </div>
+      <p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+        Ganhos de AUC em laboratório frequentemente falham em gerar caixa operacional quando sofrem degradação silenciosa de dados pós-deploy, dependem de adesão comercial irrealista ou incorrem em latência/custo incompatíveis.
+      </p>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #D91568; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        02 · Decisão / Ação Prática
+      </div>
+      <p style="margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink);">
+        Só promover um modelo à decisão quando superar baseline pareado fora da amostra, mantiver dados e calibração monitorados, melhorar resultado no mesmo EAD e sustentar ROI positivo sob sensibilidades de custo e adesão (≥ 75,9%).
+      </p>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #059669; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        03 · Três Indicadores-Chave
+      </div>
+      <ul style="margin: 0; padding-left: 0; list-style: none; font-size: 13px; line-height: 1.5; color: var(--ink);">
+        <li style='margin-bottom:6px; display:flex; gap:6px;'><strong>•</strong> <span>UCI (Choque Pós-Deploy 50%): ROC-AUC cai de 0,7853 para 0,7034; HGB Robusto + Perda Esperada preserva NT$ 6,48M (97,6% do baseline limpo).</span></li><li style='margin-bottom:6px; display:flex; gap:6px;'><strong>•</strong> <span>OpenML (Política 2D): +0,0071 de AUC sobre RF e P&amp;L simulado de 5,05M vs 4,55M rígida (+10,94%), condicionado a adesão ≥ 75,9%.</span></li><li style='margin-bottom:6px; display:flex; gap:6px;'><strong>•</strong> <span>Lab FinOps (Simulação): ML Tradicional vence em ROI no ticket de R$ 250k (6,34% vs 4,14% da IA Híbrida) com latência 234× menor (8 ms vs 1.875 ms).</span></li>
+      </ul>
+    </div>
+
+    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 15px 16px;">
+      <div style="font-size: 11px; font-weight: 800; color: #D97706; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
+        04 · Premissas &amp; Limitações
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--mute);">
+        UCI e OpenML possuem alvos, períodos e moedas distintas e não são somados. O laboratório FinOps usa carteira sintética parametrizada; nenhum número representa lucro realizado por uma empresa em produção.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+        <!-- KPIs Consolidados -->
+        <div class="study-kpis" aria-label="Indicadores-chave do Estudo 07">
+          <article class="study-kpi">
+            <div class="study-kpi-label">UCI · Choque Pós-Deploy</div>
+            <div class="study-kpi-value" style="color:#B42318;">0,7853 → 0,7034</div>
+            <div class="study-kpi-note">Queda de ROC-AUC sob 50% de falha no ETL; recuperação simulada cai -31,1%.</div>
+          </article>
+          <article class="study-kpi">
+            <div class="study-kpi-label">UCI · HGB + Perda Esperada</div>
+            <div class="study-kpi-value" style="color:#059669;">NT$ 6,48M (97,6%)</div>
+            <div class="study-kpi-note">Reordenar a fila por p × EAD preserva valor contrafactual mesmo sob falha.</div>
+          </article>
+          <article class="study-kpi">
+            <div class="study-kpi-label">OpenML · Ganho 2D sobre RF</div>
+            <div class="study-kpi-value" style="color:#0284C7;">AUC +0,0071</div>
+            <div class="study-kpi-note">P&amp;L simulado 5,05M vs 4,55M rígida (+10,94%); depende de adesão ≥ 75,9%.</div>
+          </article>
+          <article class="study-kpi">
+            <div class="study-kpi-label">FinOps · Latência IA vs ML</div>
+            <div class="study-kpi-value" style="color:#6A1B9A;">1.841 ms vs 8 ms</div>
+            <div class="study-kpi-note">Na simulação parametrizada, ML vence em ROI no ticket de R$ 250k (6,34% vs 4,14%).</div>
+          </article>
+        </div>
+
+        <!-- Ato 1: Evidências dos Benchmarks Públicos -->
+        <section id="evidencias" aria-label="Evidências quantitativas dos benchmarks públicos" style="margin-top:2.2rem;">
+          <span class="section-tag">Ato 1 · Benchmarks Públicos Separados (UCI &amp; OpenML)</span>
+          <h2 class="study-h2">Por que Acurácia de Laboratório Não Garante Lucro Operacional</h2>
+          <p class="study-sub">Em duas bases públicas distintas (sem somar moedas ou amostras), os experimentos mostram os dois principais gargalos entre um bom modelo e uma boa decisão: integridade dos dados pós-deploy e premissas comerciais.</p>
+
+          
+<div class="viz-interactive-shell" id="e7-bench-shell">
+  <div class="viz-toolbar">
+    <div class="viz-pills" id="e7-bench-pills" role="tablist" aria-label="Benchmarks Públicos Estudo 07">
+      <button type="button" class="viz-pill active" data-e7bview="uci">Benchmark 1 · UCI (Choque de Dados)</button>
+      <button type="button" class="viz-pill" data-e7bview="openml">Benchmark 2 · OpenML (P&amp;L e Premissas)</button>
+    </div>
+    <span class="viz-hint"><i class="bi bi-layers"></i> Bases e moedas separadas · Sem agregação entre estudos</span>
+  </div>
+  <div id="e7-bench-chart" class="viz-canvas" style="min-height:380px;"></div>
+  <div class="viz-caption-bar">
+    <strong>Fronteira entre previsão e valor:</strong> No UCI (Taiwan), a falha de ETL derruba a recuperação estimada em <code>-31,1%</code> e só a reordenação por <code>p × EAD</code> recupera <code>97,6%</code> do baseline. No OpenML, o ganho de <code>+10,94%</code> em P&amp;L depende de reprecificação (<code>+739k</code>) e adesão mínima de <code>75,9%</code>.
+  </div>
+</div>
+
+        </section>
+
+        <!-- Ato 2: Simulador FinOps (Heurística vs ML vs IA Híbrida) -->
+        <section id="simulador-finops" aria-label="Laboratório FinOps Heurística vs ML vs IA Híbrida" style="margin-top:2.4rem;">
+          <span class="section-tag">Ato 2 · Laboratório FinOps (Simulação Sintética Parametrizada)</span>
+          <h2 class="study-h2">Heurística vs. Machine Learning vs. IA Híbrida por Faixa de Ticket</h2>
+          <p class="study-sub">Executado a partir do artefato auditável <code>metricas_comparativo_ia_vs_ml.json</code> (1.000 propostas teste por faixa, margem 12%, LGD 55%, custo de tokens R$ 10/1M entrada e R$ 40/1M saída). <em>Simulação controlada para análise de trade-offs — não representa resultado de empresa real.</em></p>
+
+          <div class="sim-box">
+            <div style="font-size:12px;font-weight:800;color:#64748B;text-transform:uppercase;letter-spacing:0.4px;">Selecione a Faixa de Ticket da Operação:</div>
+            <div class="sim-tabs" id="e7-ticket-tabs" role="tablist" aria-label="Faixas de Ticket">
+              <button type="button" class="sim-tab-btn active" data-ticket="5000">Varejo · Ticket R$ 5.000</button>
+              <button type="button" class="sim-tab-btn" data-ticket="50000">Middle · Ticket R$ 50.000</button>
+              <button type="button" class="sim-tab-btn" data-ticket="250000">Corporate · Ticket R$ 250.000</button>
+            </div>
+
+            <div class="paradigm-grid" id="e7-paradigm-cards"></div>
+            <div id="e7-ticket-verdict" style="padding:14px 16px;border-radius:8px;background:#F8FAFC;border-left:4px solid #2878E8;font-size:13.5px;line-height:1.6;color:var(--ink);"></div>
           </div>
-          <figure class="study-figure">
-            <img src="assets/img/vitrine_estudo_06_ia_decisoes.svg" alt="Dois resultados separados: o AUC do benchmark UCI cai com a falha simulada de dados, enquanto no OpenML a combinação de modelos eleva o AUC em 0,0071 sobre o Random Forest.">
-            <figcaption>Os painéis representam bases, alvos e protocolos distintos; as métricas não devem ser comparadas entre si nem interpretadas como efeito de implantação empresarial.</figcaption>
-          </figure>
-          <div class="study-note" style="background:#FFFFFF;border:1px solid var(--line);border-left:4px solid #D91568;border-radius:8px;padding:18px 20px;margin:1.8rem 0 2.2rem;">
-            <strong style="color:var(--ink-heading);font-size:14.5px;">Decisão prática</strong>
-            <p style="margin:6px 0 0;font-size:13.5px;color:var(--ink);">Exigir baseline pareado fora da amostra, limites monitoráveis de qualidade e calibração, resultado operacional na mesma exposição e valor líquido positivo sob sensibilidades comerciais. Sem isso, não substituir a regra de referência.</p>
+
+          
+<div class="viz-interactive-shell" id="e7-finops-shell">
+  <div class="viz-toolbar">
+    <div class="viz-pills" id="e7-finops-pills" role="tablist" aria-label="Métrica FinOps Heurística vs ML vs IA">
+      <button type="button" class="viz-pill active" data-e7fview="roi">ROI Líquido (%)</button>
+      <button type="button" class="viz-pill" data-e7fview="pnl">Resultado Líquido (R$)</button>
+      <button type="button" class="viz-pill" data-e7fview="auc">AUC-ROC &amp; KS</button>
+      <button type="button" class="viz-pill" data-e7fview="latency">Latência (ms) &amp; Custo</button>
+    </div>
+    <span class="viz-hint"><i class="bi bi-cpu"></i> Simulação Sintética Parametrizada · 1.000 propostas teste</span>
+  </div>
+  <div id="e7-finops-chart" class="viz-canvas" style="min-height:380px;"></div>
+  <div class="viz-caption-bar">
+    <strong>Trade-off FinOps:</strong> Na simulação parametrizada, a <strong>IA Híbrida</strong> eleva o poder discriminatório (AUC até <code>0,772</code>), mas eleva a latência de <code>8 ms</code> para <code>~1.840 ms</code> (230×) e, no ticket de <code>R$ 250 mil</code>, o <strong>ML Tradicional</strong> entrega maior ROI líquido (<code>6,34%</code> vs <code>4,14%</code>) e maior resultado (<code>R$ 2,25M</code> vs <code>R$ 1,68M</code>).
+  </div>
+</div>
+
+        </section>
+
+        <!-- Ato 3: Checklist Interativo de Governança -->
+        <section id="checklist-governanca" aria-label="Checklist interativo da regra de decisão" style="margin-top:2.4rem;">
+          <span class="section-tag">Ato 3 · Governança Aplicável em Produção</span>
+          <h2 class="study-h2">Regra de Decisão: Quando Promover ou Bloquear um Modelo de IA</h2>
+          <p class="study-sub">Marque os controles verificados no seu projeto de crédito ou analytics para simular o parecer de governança derivado das evidências deste estudo:</p>
+
+          <div class="sim-box" style="border-top-color:#059669;">
+            <div class="gate-checklist" id="e7-gate-checklist">
+              <label class="gate-check-item">
+                <input type="checkbox" class="e7-gate-chk" checked>
+                <div>
+                  <strong>1. Baseline Pareado Fora da Amostra</strong>
+                  <span>Modelo comparado em OOS/OOT contra a regra heurística ou ML atual sob o mesmo split.</span>
+                </div>
+              </label>
+              <label class="gate-check-item">
+                <input type="checkbox" class="e7-gate-chk" checked>
+                <div>
+                  <strong>2. Qualidade de Dados &amp; Calibração Ativas</strong>
+                  <span>Monitoramento de nulos/drift (evitando queda tipo UCI 0,785 → 0,703) e ECE calibrado.</span>
+                </div>
+              </label>
+              <label class="gate-check-item">
+                <input type="checkbox" class="e7-gate-chk" checked>
+                <div>
+                  <strong>3. Ganho Operacional no Mesmo Capital (EAD)</strong>
+                  <span>Melhoria comprovada sem mascarar aumento de exposição ou estourar SLA de latência.</span>
+                </div>
+              </label>
+              <label class="gate-check-item">
+                <input type="checkbox" class="e7-gate-chk" checked>
+                <div>
+                  <strong>4. Valor Líquido Positivo sob Sensibilidades</strong>
+                  <span>ROI sobrevive a custo de inferência/tokens, estresse de LGD e adesão comercial ≥ 75,9%.</span>
+                </div>
+              </label>
+            </div>
+            <div id="e7-gov-verdict" style="padding:15px 18px;border-radius:8px;font-size:14px;line-height:1.6;"></div>
           </div>
         </section>
-        <section id="metodologia" style="margin-top:2.2rem;">
-          <h2 class="study-h2">Método, resultados e fronteiras de validade</h2>
-          <p class="study-sub">A síntese mantém separados os achados observados em testes públicos e os retornos contrafactuais sob premissas explícitas.</p>
+
+        <!-- Camada 2: Seis Tópicos Canônicos -->
+        <section id="metodologia" style="margin-top:2.4rem;">
+          <span class="section-tag">Camada 2 · Nota Técnica Completa</span>
+          <h2 class="study-h2">Método, Resultados e Fronteiras de Validade</h2>
+          <p class="study-sub">A síntese mantém separados os achados observados em benchmarks públicos, os retornos contrafactuais e a simulação FinOps parametrizada.</p>
           <section id="etapa-1" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">1</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Resumo executivo</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p><strong>Resposta curta:</strong> os experimentos deste portfólio mostram que aprendizado de máquina pode melhorar a previsão ou apoiar uma política de crédito mais rentável em condições controladas; eles <strong>não provam</strong> que a adoção de IA melhora resultados de empresas em operação. O desafio central é transformar um score confiável em uma decisão operacional que resista a falhas de dados e preserve valor sob premissas comerciais verificáveis.</p>
 <p>Esta síntese reúne dois estudos independentes, sem combinar suas amostras ou moedas. No benchmark UCI, um choque pós-implantação simulado degrada o ROC-AUC de <code>0,7853</code> para <code>0,7034</code>, e a estimativa de recuperação líquida cai de <code>NT$ 6,64 milhões</code> para <code>NT$ 4,58 milhões</code>. No GiveMeSomeCredit, a combinação de um score estrutural com Random Forest aumenta o AUC em <code>0,0071</code> sobre o Random Forest isolado; o P&amp;L apresentado é contrafactual e depende de margem, LGD e adesão.</p></div></section>
 <section id="etapa-2" class="canonical-step" style="background:#FFFFFF; border:1px solid var(--line); border-radius:8px; padding:24px 26px; margin-bottom:1.5rem; box-shadow:0 1px 4px rgba(0,0,0,0.02);">  <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">    <span style="background:var(--primary); color:#FFFFFF; font-size:12px; font-weight:800; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;">2</span>    <h3 style="font-size:1.2rem; font-weight:800; color:var(--ink-heading); margin:0;">Contexto e dados</h3>  </div>  <div class="canonical-content" style="color:var(--ink); font-size:15px; line-height:1.7;"><p>A análise é uma <strong>síntese secundária</strong> de dois experimentos já reproduzíveis no repositório, e não um novo ensaio de implantação de IA:</p>
@@ -170,7 +524,319 @@
     </div>
   </section>
 </main>
-<footer class="site-footer"><div class="container"><p>&copy; Carlos Santos. Síntese de resultados de benchmarks públicos UCI e GiveMeSomeCredit / OpenML.</p></div></footer>
+<footer class="site-footer"><div class="container"><p>&copy; Carlos Santos. Estudo 07 — Benchmarks públicos UCI e GiveMeSomeCredit / OpenML + laboratório FinOps sintético.</p></div></footer>
+<script>
+(function() {
+  const FINOPS_PAYLOAD = {"estudo": "KAN-61", "seed": 61, "amostras": {"total": 5000, "treino": 3000, "calibracao": 1000, "teste": 1000}, "premissas": {"dados": "Carteira sintética com desfecho simulado para todas as propostas.", "ia_hibrida": "Regressão financeira combinada com score de parecer sintético.", "finops": "Custos, preços de tokens e latências são premissas de simulação.", "margem_sobre_adimplentes": 0.12, "perda_sobre_inadimplentes": 0.55, "limite_risco_aprovacao": 0.1791044776119403, "custo_entrada_por_milhao_tokens_brl": 10.0, "custo_saida_por_milhao_tokens_brl": 40.0, "roi": "Margem dos adimplentes menos perdas e custo de todas as decisões, dividido pelo principal desembolsado.", "denominadores": "AUC e KS usam todas as propostas da faixa. Bad rate usa as propostas aprovadas. Bad rate e ROI são nulos sem aprovações.", "unidades": "KS, AUC, taxas e ROI em proporção. Valores em reais e latência em ms."}, "resultados": [{"paradigma": "heuristica", "ticket_brl": 5000, "propostas": 333, "aprovadas": 184, "inadimplentes_aprovadas": 14, "ks": 0.21925693354264786, "auc_roc": 0.6416797488226059, "taxa_aprovacao": 0.5525525525525525, "bad_rate": 0.07608695652173914, "custo_por_decisao_brl": 0.0010000000000000002, "latencia_media_ms": 2.0, "capital_desembolsado_brl": 920000, "custo_total_decisoes_brl": 0.3330000000000001, "resultado_liquido_brl": 63499.667, "roi_liquido": 0.06902137717391305}, {"paradigma": "heuristica", "ticket_brl": 50000, "propostas": 326, "aprovadas": 186, "inadimplentes_aprovadas": 18, "ks": 0.30079365079365084, "auc_roc": 0.6773148148148148, "taxa_aprovacao": 0.5705521472392638, "bad_rate": 0.0967741935483871, "custo_por_decisao_brl": 0.0010000000000000002, "latencia_media_ms": 2.0, "capital_desembolsado_brl": 9300000, "custo_total_decisoes_brl": 0.32600000000000007, "resultado_liquido_brl": 512999.67399999994, "roi_liquido": 0.0551612552688172}, {"paradigma": "heuristica", "ticket_brl": 250000, "propostas": 341, "aprovadas": 66, "inadimplentes_aprovadas": 7, "ks": 0.27693496956227653, "auc_roc": 0.6527200695719393, "taxa_aprovacao": 0.1935483870967742, "bad_rate": 0.10606060606060606, "custo_por_decisao_brl": 0.0010000000000000002, "latencia_media_ms": 2.0, "capital_desembolsado_brl": 16500000, "custo_total_decisoes_brl": 0.3410000000000001, "resultado_liquido_brl": 807499.6589999999, "roi_liquido": 0.048939373272727266}, {"paradigma": "ml_tradicional", "ticket_brl": 5000, "propostas": 333, "aprovadas": 262, "inadimplentes_aprovadas": 22, "ks": 0.3521716378859236, "auc_roc": 0.7079190650619221, "taxa_aprovacao": 0.7867867867867868, "bad_rate": 0.08396946564885496, "custo_por_decisao_brl": 0.004000000000000001, "latencia_media_ms": 8.0, "capital_desembolsado_brl": 1310000, "custo_total_decisoes_brl": 1.3320000000000003, "resultado_liquido_brl": 83498.668, "roi_liquido": 0.06373944122137405}, {"paradigma": "ml_tradicional", "ticket_brl": 50000, "propostas": 326, "aprovadas": 231, "inadimplentes_aprovadas": 29, "ks": 0.35277777777777775, "auc_roc": 0.7181216931216932, "taxa_aprovacao": 0.7085889570552147, "bad_rate": 0.12554112554112554, "custo_por_decisao_brl": 0.004000000000000001, "latencia_media_ms": 8.0, "capital_desembolsado_brl": 11550000, "custo_total_decisoes_brl": 1.3040000000000003, "resultado_liquido_brl": 414498.6959999999, "roi_liquido": 0.03588733298701298}, {"paradigma": "ml_tradicional", "ticket_brl": 250000, "propostas": 341, "aprovadas": 142, "inadimplentes_aprovadas": 12, "ks": 0.4269977775630495, "auc_roc": 0.7523432215673012, "taxa_aprovacao": 0.41642228739002934, "bad_rate": 0.08450704225352113, "custo_por_decisao_brl": 0.004000000000000001, "latencia_media_ms": 8.0, "capital_desembolsado_brl": 35500000, "custo_total_decisoes_brl": 1.3640000000000003, "resultado_liquido_brl": 2249998.636, "roi_liquido": 0.06338024326760563}, {"paradigma": "ia_hibrida", "ticket_brl": 5000, "propostas": 333, "aprovadas": 249, "inadimplentes_aprovadas": 17, "ks": 0.4256933542647829, "auc_roc": 0.7668759811616954, "taxa_aprovacao": 0.7477477477477478, "bad_rate": 0.06827309236947791, "custo_por_decisao_brl": 0.016018228228228227, "latencia_media_ms": 1846.0626126126126, "capital_desembolsado_brl": 1245000, "custo_total_decisoes_brl": 5.33407, "resultado_liquido_brl": 92444.66593, "roi_liquido": 0.07425274371887551, "tokens_entrada_medios": 683.3003003003003, "tokens_saida_medios": 129.63063063063063}, {"paradigma": "ia_hibrida", "ticket_brl": 50000, "propostas": 326, "aprovadas": 223, "inadimplentes_aprovadas": 23, "ks": 0.4035714285714286, "auc_roc": 0.7522486772486773, "taxa_aprovacao": 0.6840490797546013, "bad_rate": 0.1031390134529148, "custo_por_decisao_brl": 0.016002730061349692, "latencia_media_ms": 1801.608435582822, "capital_desembolsado_brl": 11150000, "custo_total_decisoes_brl": 5.216889999999999, "resultado_liquido_brl": 567494.78311, "roi_liquido": 0.05089639310403587, "tokens_entrada_medios": 697.2668711656441, "tokens_saida_medios": 125.75153374233129}, {"paradigma": "ia_hibrida", "ticket_brl": 250000, "propostas": 341, "aprovadas": 162, "inadimplentes_aprovadas": 19, "ks": 0.43182916223789736, "auc_roc": 0.7720069571939319, "taxa_aprovacao": 0.4750733137829912, "bad_rate": 0.11728395061728394, "custo_por_decisao_brl": 0.016252961876832846, "latencia_media_ms": 1875.257184750733, "capital_desembolsado_brl": 40500000, "custo_total_decisoes_brl": 5.542260000000001, "resultado_liquido_brl": 1677494.45774, "roi_liquido": 0.041419616240493826, "tokens_entrada_medios": 697.7653958944281, "tokens_saida_medios": 131.88269794721407}]};
+  const LABELS = {
+    heuristica: { title: "Heurística (Regras)", color: "#64748B" },
+    ml_tradicional: { title: "ML Tradicional", color: "#2878E8" },
+    ia_hibrida: { title: "IA Híbrida (Fin. + Parecer)", color: "#D91568" }
+  };
+
+  function fmtBRL(v) {
+    return "R$ " + Math.round(v).toLocaleString("pt-BR");
+  }
+  function fmtPct(v, dec) {
+    return (v * 100).toFixed(dec).replace(".", ",") + "%";
+  }
+
+  function renderTicket(ticketVal) {
+    const rows = (FINOPS_PAYLOAD.resultados || []).filter(r => r.ticket_brl === ticketVal);
+    if (!rows.length) return;
+    const bestRoi = Math.max(...rows.map(r => r.roi_liquido));
+    const bestPnlRow = rows.reduce((a, b) => (a.resultado_liquido_brl >= b.resultado_liquido_brl ? a : b));
+    const bestRoiRow = rows.reduce((a, b) => (a.roi_liquido >= b.roi_liquido ? a : b));
+
+    const cardsEl = document.getElementById("e7-paradigm-cards");
+    if (cardsEl) {
+      cardsEl.innerHTML = rows.map(r => {
+        const meta = LABELS[r.paradigma] || { title: r.paradigma, color: "#0B2038" };
+        const isWinner = Math.abs(r.roi_liquido - bestRoi) < 1e-9;
+        return `
+          <article class="paradigm-card ${isWinner ? "is-winner" : ""}" style="border-top-color:${meta.color};">
+            <div class="paradigm-header">
+              <div class="paradigm-title">${meta.title}</div>
+              ${isWinner ? '<span class="winner-badge">Maior ROI</span>' : ""}
+            </div>
+            <div class="paradigm-metrics">
+              <div class="paradigm-m"><span>ROI Líquido</span><strong style="color:${isWinner ? "#059669" : "#0B2038"};">${fmtPct(r.roi_liquido, 2)}</strong></div>
+              <div class="paradigm-m"><span>Resultado Líquido</span><strong>${fmtBRL(r.resultado_liquido_brl)}</strong></div>
+              <div class="paradigm-m"><span>AUC-ROC / KS</span><strong>${r.auc_roc.toFixed(3).replace(".", ",")} / ${r.ks.toFixed(3).replace(".", ",")}</strong></div>
+              <div class="paradigm-m"><span>Aprovação / Bad Rate</span><strong>${fmtPct(r.taxa_aprovacao, 1)} / ${fmtPct(r.bad_rate, 1)}</strong></div>
+              <div class="paradigm-m"><span>Latência Média</span><strong>${r.latencia_media_ms.toFixed(0)} ms</strong></div>
+              <div class="paradigm-m"><span>Custo / 1k Decisões</span><strong>R$ ${(r.custo_por_decisao_brl * 1000).toFixed(2).replace(".", ",")}</strong></div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    const vEl = document.getElementById("e7-ticket-verdict");
+    if (vEl) {
+      const winnerLabel = (LABELS[bestRoiRow.paradigma] || {}).title || bestRoiRow.paradigma;
+      const pnlLabel = (LABELS[bestPnlRow.paradigma] || {}).title || bestPnlRow.paradigma;
+      if (ticketVal === 250000) {
+        vEl.style.borderLeftColor = "#2878E8";
+        vEl.innerHTML = `<strong>Leitura FinOps (Ticket R$ 250 mil):</strong> Apesar de a IA Híbrida ter maior AUC (0,772 vs 0,752), o <strong>${winnerLabel}</strong> vence tanto em <strong>ROI Líquido (${fmtPct(bestRoiRow.roi_liquido, 2)} vs 4,14%)</strong> quanto em <strong>Resultado Líquido (${fmtBRL(bestPnlRow.resultado_liquido_brl)} vs R$ 1.677.494)</strong>, com Bad Rate menor (8,5% vs 11,7%) e latência 234× menor (8 ms vs 1.875 ms).`;
+      } else if (ticketVal === 50000) {
+        vEl.style.borderLeftColor = "#D91568";
+        vEl.innerHTML = `<strong>Leitura FinOps (Ticket R$ 50 mil):</strong> A <strong>Heurística</strong> mantém o maior ROI percentual (${fmtPct(bestRoiRow.roi_liquido, 2)}) sendo conservadora (57,1% aprovação), enquanto a <strong>${pnlLabel}</strong> gera o maior <strong>Resultado Líquido (${fmtBRL(bestPnlRow.resultado_liquido_brl)})</strong> por expandir aprovação com Bad Rate controlado (10,3%) — exigindo tolerância a latência de ~1,8 s.`;
+      } else {
+        vEl.style.borderLeftColor = "#059669";
+        vEl.innerHTML = `<strong>Leitura FinOps (Ticket R$ 5 mil):</strong> Na simulação de varejo, a <strong>${winnerLabel}</strong> lidera em <strong>ROI (${fmtPct(bestRoiRow.roi_liquido, 2)})</strong> e <strong>Resultado Líquido (${fmtBRL(bestPnlRow.resultado_liquido_brl)})</strong> com o menor Bad Rate (6,8%). O gargalo prático deixa de ser acurácia e passa a ser SLA de latência (1.846 ms vs 8 ms do ML Tradicional).`;
+      }
+    }
+  }
+
+  function updateGovernance() {
+    const chks = Array.from(document.querySelectorAll(".e7-gate-chk"));
+    const passed = chks.filter(c => c.checked).length;
+    const total = chks.length;
+    const el = document.getElementById("e7-gov-verdict");
+    if (!el) return;
+    if (passed === total) {
+      el.style.background = "#ECFDF5";
+      el.style.borderLeft = "4px solid #059669";
+      el.style.color = "#065F46";
+      el.innerHTML = `<strong>PARECER DE GOVERNANÇA (${passed}/${total}): APTO PARA PROMOÇÃO CONTROLADA.</strong> Todos os requisitos empíricos e econômicos foram atendidos. Liberar rollout com monitoramento contínuo de drift, calibração e taxa real de adesão.`;
+    } else {
+      el.style.background = "#FFF1F2";
+      el.style.borderLeft = "4px solid #D91568";
+      el.style.color = "#881337";
+      el.innerHTML = `<strong>PARECER DE GOVERNANÇA (${passed}/${total}): BLOQUEAR SUBSTITUIÇÃO AUTOMÁTICA.</strong> Faltam ${total - passed} controle(s) obrigatório(s). Manter a regra de referência (heurística/ML baseline) ou encaminhar casos de fronteira para revisão humana até fechar todas as evidências.`;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll("#e7-ticket-tabs .sim-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#e7-ticket-tabs .sim-tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderTicket(Number(btn.dataset.ticket));
+      });
+    });
+    document.querySelectorAll(".e7-gate-chk").forEach(chk => {
+      chk.addEventListener("change", updateGovernance);
+    });
+    renderTicket(5000);
+    updateGovernance();
+  });
+})();
+</script>
+
+<script>
+(function() {
+  const E7_FINOPS = {"estudo": "KAN-61", "seed": 61, "amostras": {"total": 5000, "treino": 3000, "calibracao": 1000, "teste": 1000}, "premissas": {"dados": "Carteira sintética com desfecho simulado para todas as propostas.", "ia_hibrida": "Regressão financeira combinada com score de parecer sintético.", "finops": "Custos, preços de tokens e latências são premissas de simulação.", "margem_sobre_adimplentes": 0.12, "perda_sobre_inadimplentes": 0.55, "limite_risco_aprovacao": 0.1791044776119403, "custo_entrada_por_milhao_tokens_brl": 10.0, "custo_saida_por_milhao_tokens_brl": 40.0, "roi": "Margem dos adimplentes menos perdas e custo de todas as decisões, dividido pelo principal desembolsado.", "denominadores": "AUC e KS usam todas as propostas da faixa. Bad rate usa as propostas aprovadas. Bad rate e ROI são nulos sem aprovações.", "unidades": "KS, AUC, taxas e ROI em proporção. Valores em reais e latência em ms."}, "resultados": [{"paradigma": "heuristica", "ticket_brl": 5000, "propostas": 333, "aprovadas": 184, "inadimplentes_aprovadas": 14, "ks": 0.21925693354264786, "auc_roc": 0.6416797488226059, "taxa_aprovacao": 0.5525525525525525, "bad_rate": 0.07608695652173914, "custo_por_decisao_brl": 0.0010000000000000002, "latencia_media_ms": 2.0, "capital_desembolsado_brl": 920000, "custo_total_decisoes_brl": 0.3330000000000001, "resultado_liquido_brl": 63499.667, "roi_liquido": 0.06902137717391305}, {"paradigma": "heuristica", "ticket_brl": 50000, "propostas": 326, "aprovadas": 186, "inadimplentes_aprovadas": 18, "ks": 0.30079365079365084, "auc_roc": 0.6773148148148148, "taxa_aprovacao": 0.5705521472392638, "bad_rate": 0.0967741935483871, "custo_por_decisao_brl": 0.0010000000000000002, "latencia_media_ms": 2.0, "capital_desembolsado_brl": 9300000, "custo_total_decisoes_brl": 0.32600000000000007, "resultado_liquido_brl": 512999.67399999994, "roi_liquido": 0.0551612552688172}, {"paradigma": "heuristica", "ticket_brl": 250000, "propostas": 341, "aprovadas": 66, "inadimplentes_aprovadas": 7, "ks": 0.27693496956227653, "auc_roc": 0.6527200695719393, "taxa_aprovacao": 0.1935483870967742, "bad_rate": 0.10606060606060606, "custo_por_decisao_brl": 0.0010000000000000002, "latencia_media_ms": 2.0, "capital_desembolsado_brl": 16500000, "custo_total_decisoes_brl": 0.3410000000000001, "resultado_liquido_brl": 807499.6589999999, "roi_liquido": 0.048939373272727266}, {"paradigma": "ml_tradicional", "ticket_brl": 5000, "propostas": 333, "aprovadas": 262, "inadimplentes_aprovadas": 22, "ks": 0.3521716378859236, "auc_roc": 0.7079190650619221, "taxa_aprovacao": 0.7867867867867868, "bad_rate": 0.08396946564885496, "custo_por_decisao_brl": 0.004000000000000001, "latencia_media_ms": 8.0, "capital_desembolsado_brl": 1310000, "custo_total_decisoes_brl": 1.3320000000000003, "resultado_liquido_brl": 83498.668, "roi_liquido": 0.06373944122137405}, {"paradigma": "ml_tradicional", "ticket_brl": 50000, "propostas": 326, "aprovadas": 231, "inadimplentes_aprovadas": 29, "ks": 0.35277777777777775, "auc_roc": 0.7181216931216932, "taxa_aprovacao": 0.7085889570552147, "bad_rate": 0.12554112554112554, "custo_por_decisao_brl": 0.004000000000000001, "latencia_media_ms": 8.0, "capital_desembolsado_brl": 11550000, "custo_total_decisoes_brl": 1.3040000000000003, "resultado_liquido_brl": 414498.6959999999, "roi_liquido": 0.03588733298701298}, {"paradigma": "ml_tradicional", "ticket_brl": 250000, "propostas": 341, "aprovadas": 142, "inadimplentes_aprovadas": 12, "ks": 0.4269977775630495, "auc_roc": 0.7523432215673012, "taxa_aprovacao": 0.41642228739002934, "bad_rate": 0.08450704225352113, "custo_por_decisao_brl": 0.004000000000000001, "latencia_media_ms": 8.0, "capital_desembolsado_brl": 35500000, "custo_total_decisoes_brl": 1.3640000000000003, "resultado_liquido_brl": 2249998.636, "roi_liquido": 0.06338024326760563}, {"paradigma": "ia_hibrida", "ticket_brl": 5000, "propostas": 333, "aprovadas": 249, "inadimplentes_aprovadas": 17, "ks": 0.4256933542647829, "auc_roc": 0.7668759811616954, "taxa_aprovacao": 0.7477477477477478, "bad_rate": 0.06827309236947791, "custo_por_decisao_brl": 0.016018228228228227, "latencia_media_ms": 1846.0626126126126, "capital_desembolsado_brl": 1245000, "custo_total_decisoes_brl": 5.33407, "resultado_liquido_brl": 92444.66593, "roi_liquido": 0.07425274371887551, "tokens_entrada_medios": 683.3003003003003, "tokens_saida_medios": 129.63063063063063}, {"paradigma": "ia_hibrida", "ticket_brl": 50000, "propostas": 326, "aprovadas": 223, "inadimplentes_aprovadas": 23, "ks": 0.4035714285714286, "auc_roc": 0.7522486772486773, "taxa_aprovacao": 0.6840490797546013, "bad_rate": 0.1031390134529148, "custo_por_decisao_brl": 0.016002730061349692, "latencia_media_ms": 1801.608435582822, "capital_desembolsado_brl": 11150000, "custo_total_decisoes_brl": 5.216889999999999, "resultado_liquido_brl": 567494.78311, "roi_liquido": 0.05089639310403587, "tokens_entrada_medios": 697.2668711656441, "tokens_saida_medios": 125.75153374233129}, {"paradigma": "ia_hibrida", "ticket_brl": 250000, "propostas": 341, "aprovadas": 162, "inadimplentes_aprovadas": 19, "ks": 0.43182916223789736, "auc_roc": 0.7720069571939319, "taxa_aprovacao": 0.4750733137829912, "bad_rate": 0.11728395061728394, "custo_por_decisao_brl": 0.016252961876832846, "latencia_media_ms": 1875.257184750733, "capital_desembolsado_brl": 40500000, "custo_total_decisoes_brl": 5.542260000000001, "resultado_liquido_brl": 1677494.45774, "roi_liquido": 0.041419616240493826, "tokens_entrada_medios": 697.7653958944281, "tokens_saida_medios": 131.88269794721407}]};
+  let curBView = "uci";
+  let curFView = "roi";
+
+  function renderBench() {
+    if (!window.Plotly) return;
+    const el = document.getElementById("e7-bench-chart");
+    if (!el) return;
+    const isMob = window.innerWidth < 768;
+
+    if (curBView === "uci") {
+      const labels = ["Baseline Limpo", "Choque Pós-Deploy<br>(Mediana)", "Mitigação MICE<br>(Ridge)", "HGB Robusto<br>(NaN Nativo)", "HGB Robusto +<br>Perda Esperada"];
+      const rec = [6.64, 4.58, 4.35, 4.52, 6.48];
+      const auc = [0.7853, 0.7034, 0.6939, 0.7293, 0.7293];
+      const traces = [
+        {
+          type: "bar",
+          name: "Recuperação Líquida Simulada (NT$ M)",
+          x: labels,
+          y: rec,
+          marker: { color: ["#0B2038", "#D91568", "#B42318", "#2878E8", "#059669"] },
+          text: rec.map(v => "NT$ " + v.toFixed(2).replace(".", ",") + "M"),
+          textposition: "outside",
+          yaxis: "y",
+          hovertemplate: "<b>%{x}</b><br>Recuperação Simulada: NT$ %{y:.2f}M<extra></extra>"
+        },
+        {
+          type: "scatter",
+          mode: "lines+markers",
+          name: "ROC-AUC (eixo direito)",
+          x: labels,
+          y: auc,
+          line: { color: "#6A1B9A", width: 2.6 },
+          marker: { size: 8, symbol: "diamond" },
+          yaxis: "y2",
+          hovertemplate: "<b>%{x}</b><br>ROC-AUC: %{y:.4f}<extra></extra>"
+        }
+      ];
+      Plotly.react(el, traces, {
+        title: { text: isMob ? "UCI · Choque de Dados & Recuperação" : "Benchmark UCI (Taiwan): Choque de 50% no ETL vs Arquitetura de Mitigação", font: { size: isMob ? 11.5 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 58, b: 80, l: 58 },
+        yaxis: { title: "Recuperação Simulada (NT$ M)", range: [0, 8.0], gridcolor: "#E2E8F0" },
+        yaxis2: { title: "ROC-AUC", overlaying: "y", side: "right", range: [0.64, 0.82], showgrid: false },
+        legend: { orientation: "h", y: -0.28, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    } else {
+      const labels = ["Regra Rígida<br>(Baseline)", "Agressiva 1D<br>(Só relaxar R2/R3)", "Matriz 2D<br>(Taxa Base 5,5%)", "Otimizada 2D<br>(Cluster B @ 7%)", "RF Contínuo 1D<br>(Pareado)"];
+      const pnl = [4.55, 4.30, 4.31, 5.05, 5.08];
+      const colors = ["#64748B", "#B42318", "#D97706", "#059669", "#2878E8"];
+      const traces = [
+        {
+          type: "bar",
+          name: "P&L Contrafactual (M u.m.)",
+          x: labels,
+          y: pnl,
+          marker: { color: colors },
+          text: pnl.map(v => v.toFixed(2).replace(".", ",") + "M u.m."),
+          textposition: "outside",
+          hovertemplate: "<b>%{x}</b><br>P&amp;L Simulado: %{y:.2f}M u.m.<extra></extra>"
+        }
+      ];
+      Plotly.react(el, traces, {
+        title: { text: isMob ? "OpenML · Decomposição de P&L" : "Benchmark OpenML (30.000 OOS · LGD 65%): Onde Nasce o Valor da Política", font: { size: isMob ? 11.5 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 82, l: 60 },
+        yaxis: { title: "P&L Simulado (Milhões u.m.)", range: [3.8, 5.45], gridcolor: "#E2E8F0" },
+        showlegend: false
+      }, { responsive: true, displayModeBar: false });
+    }
+  }
+
+  function renderFinops() {
+    if (!window.Plotly) return;
+    const el = document.getElementById("e7-finops-chart");
+    if (!el) return;
+    const isMob = window.innerWidth < 768;
+    const rows = E7_FINOPS.resultados || [];
+    const tickets = [5000, 50000, 250000];
+    const ticketLabels = ["Ticket R$ 5 mil", "Ticket R$ 50 mil", "Ticket R$ 250 mil"];
+    const paradigms = [
+      ["heuristica", "Heurística (Regras)", "#64748B"],
+      ["ml_tradicional", "ML Tradicional (Logística/Tabular)", "#2878E8"],
+      ["ia_hibrida", "IA Híbrida (Financeiro + Parecer)", "#D91568"]
+    ];
+
+    const getVal = (p, t, field) => {
+      const match = rows.find(r => r.paradigma === p && r.ticket_brl === t);
+      return match ? match[field] : 0;
+    };
+
+    if (curFView === "roi") {
+      const traces = paradigms.map(([key, name, color]) => ({
+        type: "bar",
+        name,
+        x: ticketLabels,
+        y: tickets.map(t => +(getVal(key, t, "roi_liquido") * 100).toFixed(2)),
+        marker: { color },
+        text: tickets.map(t => (getVal(key, t, "roi_liquido") * 100).toFixed(2).replace(".", ",") + "%"),
+        textposition: "outside",
+        hovertemplate: "<b>" + name + "</b><br>%{x}: %{y:.2f}% ROI<extra></extra>"
+      }));
+      Plotly.react(el, traces, {
+        barmode: "group",
+        title: { text: isMob ? "ROI Líquido (%) por Ticket" : "Simulador FinOps: ROI Líquido (%) por Paradigma e Faixa de Ticket", font: { size: isMob ? 11.5 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 74, l: 58 },
+        yaxis: { title: "ROI Líquido (%)", range: [0, 9.2], ticksuffix: "%", gridcolor: "#E2E8F0" },
+        legend: { orientation: "h", y: -0.25, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    } else if (curFView === "pnl") {
+      const traces = paradigms.map(([key, name, color]) => ({
+        type: "bar",
+        name,
+        x: ticketLabels,
+        y: tickets.map(t => +(getVal(key, t, "resultado_liquido_brl") / 1000).toFixed(1)),
+        marker: { color },
+        text: tickets.map(t => "R$ " + (getVal(key, t, "resultado_liquido_brl") / 1000).toFixed(0) + "k"),
+        textposition: "outside",
+        hovertemplate: "<b>" + name + "</b><br>%{x}: R$ %{y:,.1f} mil<extra></extra>"
+      }));
+      Plotly.react(el, traces, {
+        barmode: "group",
+        title: { text: isMob ? "Resultado Líquido (R$ mil)" : "Simulador FinOps: Resultado Líquido Total (R$ mil) por Faixa de Ticket", font: { size: isMob ? 11.5 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 74, l: 68 },
+        yaxis: { title: "Resultado Líquido (R$ mil)", range: [0, 2650], gridcolor: "#E2E8F0" },
+        legend: { orientation: "h", y: -0.25, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    } else if (curFView === "auc") {
+      const traces = paradigms.map(([key, name, color]) => ({
+        type: "bar",
+        name,
+        x: ticketLabels,
+        y: tickets.map(t => +getVal(key, t, "auc_roc").toFixed(3)),
+        marker: { color },
+        text: tickets.map(t => "AUC " + getVal(key, t, "auc_roc").toFixed(3).replace(".", ",")),
+        textposition: "outside",
+        hovertemplate: "<b>" + name + "</b><br>%{x} · AUC: %{y:.3f}<extra></extra>"
+      }));
+      Plotly.react(el, traces, {
+        barmode: "group",
+        title: { text: isMob ? "AUC-ROC por Paradigma" : "Poder Discriminatório (AUC-ROC) por Paradigma e Ticket", font: { size: isMob ? 11.5 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 20, b: 74, l: 58 },
+        yaxis: { title: "AUC-ROC", range: [0.55, 0.85], gridcolor: "#E2E8F0" },
+        legend: { orientation: "h", y: -0.25, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    } else {
+      const lat = paradigms.map(([key]) => +(tickets.reduce((acc, t) => acc + getVal(key, t, "latencia_media_ms"), 0) / 3).toFixed(1));
+      const cost = paradigms.map(([key]) => +(tickets.reduce((acc, t) => acc + getVal(key, t, "custo_por_decisao_brl"), 0) / 3 * 1000).toFixed(2));
+      const names = paradigms.map(p => p[1]);
+      const traces = [
+        {
+          type: "bar",
+          name: "Latência Média (ms)",
+          x: names,
+          y: lat,
+          marker: { color: ["#64748B", "#2878E8", "#D91568"] },
+          text: lat.map(v => v.toFixed(1).replace(".", ",") + " ms"),
+          textposition: "outside",
+          yaxis: "y"
+        },
+        {
+          type: "scatter",
+          mode: "lines+markers",
+          name: "Custo por 1.000 Decisões (R$)",
+          x: names,
+          y: cost,
+          line: { color: "#0B2038", width: 2.5 },
+          marker: { size: 9, symbol: "circle" },
+          yaxis: "y2"
+        }
+      ];
+      Plotly.react(el, traces, {
+        title: { text: isMob ? "Latência (ms) vs Custo/1k" : "Custo Operacional & Latência: O Preço da Inferência com IA Híbrida", font: { size: isMob ? 11.5 : 14, color: "#0B2038" } },
+        paper_bgcolor: "#FFFFFF", plot_bgcolor: "#F8FAFC",
+        margin: { t: 62, r: 62, b: 74, l: 64 },
+        yaxis: { title: "Latência Média (ms)", range: [0, 2250], gridcolor: "#E2E8F0" },
+        yaxis2: { title: "R$ / 1.000 Decisões", overlaying: "y", side: "right", range: [0, 20], showgrid: false },
+        legend: { orientation: "h", y: -0.25, x: 0.5, xanchor: "center" }
+      }, { responsive: true, displayModeBar: false });
+    }
+  }
+
+  function bootE7() {
+    if (!window.Plotly) return;
+    document.querySelectorAll("#e7-bench-pills .viz-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#e7-bench-pills .viz-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curBView = btn.dataset.e7bview;
+        renderBench();
+      });
+    });
+    document.querySelectorAll("#e7-finops-pills .viz-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#e7-finops-pills .viz-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        curFView = btn.dataset.e7fview;
+        renderFinops();
+      });
+    });
+    renderBench();
+    renderFinops();
+  }
+  window.addEventListener("load", bootE7);
+})();
+</script>
+
 <script>
   window.toggleExtraTools = function() {
     const container = document.getElementById('tools-extra-container');
@@ -342,10 +1008,10 @@
     "study06_badge": "Estudo 06 · Engenharia Analítica em Escala",
     "study06_meta": "10.000 eventos sintéticos · SQL + Python",
     "study06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
-    "study06_desc": "Replay idempotente, 99,71% de eventos aceitos e SLA sintético aprovado; os dados não representam operação real nem medem throughput distribuído.",
-    "study06_btn_study": "Ler Estudo e Resultados →",
-    "study06_btn_method": "Código e Método ↗",
-    "study_synthesis_link": "Ver síntese transversal sobre IA →",
+    "study06_desc": "Arquitetura Medalhão local (Bronze → Silver → Quarentena → Gold) com simulador de gates: replay idempotente (0 duplicações vs 20.198), <strong>99,71%</strong> aceitos no baseline e bloqueio automático da Gold sob incidente (99,49%); fixture sintético sem medição de throughput distribuído.",
+    "study06_btn_study": "Ler Estudo e Simulador →",
+    "study06_btn_method": "Código e SQL ↗",
+    "study_synthesis_link": "Ler Estudo 07 · IA, ML e Decisões (Simulador FinOps) →",
     "hero_policy_label": "Concessão de Crédito & IA · 150 mil registros históricos",
     "hero_policy_val": "Aprovação de <strong>49,68%</strong> com P&amp;L simulado de <strong>5,05M u.m.</strong> (+10,9% sobre a regra rígida de 4,55M) e Bad Rate EAD de <strong>1,05%</strong> (perda bruta de 0,69%) →",
     "study03_badge": "Estudo 03 · 138 Bancos + 108 UF-Anos",
@@ -369,7 +1035,7 @@
     "study02_btn_study": "Ler estudo →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Estudos 01–06 e síntese transversal",
+    "sidebar_catalog_link": "Ver Estudos 01–07 completos",
     "catalog_title": "Vitrine de Estudos Analíticos",
     "catalog_sub": "Estudos de caso reais e dados públicos sobre Risco de Crédito, Qualidade de Dados, Resolução de Entidades e Econometria.",
     "catalog_back_home": "← Voltar ao Portfólio Principal",
@@ -406,10 +1072,10 @@
     "cat_card05_desc": "Simulação Otimizada 2D aprova 49,68% com Bad Rate EAD de 1,05% e 5,05M u.m. (+10,9% vs rígida). P&amp;L decomposto em -255k + 14k + 739k (Cluster B @ 7%), com break-even em 75,9% de adesão.",
     "cat_card06_badge": "Estudo 06 · Engenharia Analítica em Escala",
     "cat_card06_title": "Engenharia Analítica em Escala: SQL, Qualidade e Observabilidade",
-    "cat_card06_desc": "Pipeline local com dados sintéticos: 99,71% aceitos, replay idempotente e 30 partições diárias; não mede throughput distribuído.",
-    "cat_synthesis_badge": "Síntese transversal · IA e decisões",
+    "cat_card06_desc": "Arquitetura Medalhão local (Python + SQL) com replay idempotente, quarentena auditável e simulador de gates: 99,71% aceitos no baseline vs bloqueio automático da Gold em 99,49%.",
+    "cat_synthesis_badge": "Estudo 07 · IA, ML e Decisões",
     "cat_synthesis_title": "A Inteligência Artificial está realmente melhorando as decisões?",
-    "cat_synthesis_desc": "Síntese de dois benchmarks públicos: ganhos preditivos condicionais, sem inferência de impacto empresarial real.",
+    "cat_synthesis_desc": "Evidências públicas UCI e OpenML + simulador FinOps (Heurística vs ML vs IA Híbrida): trade-offs de ROI, latência (8 ms vs 1.841 ms), adesão ≥ 75,9% e checklist de governança.",
     "cat_btn_read": "Ler estudo →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código e Dados ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código e Resultados ↗",
@@ -427,7 +1093,6 @@
     "study03_kpi3_label": "Painel 108 UF-Anos (OOS 2025)",
     "showcase_btn_json": "Dados JSON",
     "showcase_btn_code_data": "Código e Dados ↗",
-    "study06_btn_method": "Código e Método ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Consultas &amp; ETL",
     "tools_role_pyspark": "Proc. Distribuído",
@@ -588,10 +1253,10 @@
     "study06_badge": "Study 06 · Analytics Engineering at Scale",
     "study06_meta": "10,000 synthetic events · SQL + Python",
     "study06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
-    "study06_desc": "Idempotent replay, 99.71% accepted events and a passing synthetic SLA; data are not operational and do not measure distributed throughput.",
-    "study06_btn_study": "Read Study & Results →",
-    "study06_btn_method": "Code & Method ↗",
-    "study_synthesis_link": "Read the cross-study AI synthesis →",
+    "study06_desc": "Local Medallion architecture (Bronze → Silver → Quarantine → Gold) with interactive gate simulator: idempotent replay (0 duplicates vs 20,198), <strong>99.71%</strong> accepted at baseline and automatic Gold block under incident (99.49%); synthetic fixture without distributed throughput.",
+    "study06_btn_study": "Read Study & Simulator →",
+    "study06_btn_method": "Code & SQL ↗",
+    "study_synthesis_link": "Read Study 07 · AI, ML & Decisions (FinOps Simulator) →",
     "study03_badge": "Study 03 · 138 Banks + 108 State-Years",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Where Banks Charge Most & Why Income Alone Fails to Predict Credit",
@@ -613,7 +1278,7 @@
     "study02_btn_study": "Read study →",
     "study02_btn_sim": "Simulator",
     "study02_btn_code": "Code ↗",
-    "sidebar_catalog_link": "View Studies 01–06 and cross-study synthesis",
+    "sidebar_catalog_link": "View all Studies 01–07",
     "catalog_title": "Analytical Studies Showcase",
     "catalog_sub": "Real-world case studies and open data on Credit Risk, Data Quality, Entity Resolution, and Econometrics.",
     "catalog_back_home": "← Back to Main Portfolio",
@@ -650,10 +1315,10 @@
     "cat_card05_desc": "Optimized 2D simulation approves 49.68% with 1.05% EAD Bad Rate and 5.05M P&amp;L (+10.9% vs rigid). P&amp;L bridge decomposes into -255k + 14k + 739k (Cluster B @ 7%), with a 75.9% acceptance break-even.",
     "cat_card06_badge": "Study 06 · Analytics Engineering at Scale",
     "cat_card06_title": "Analytics Engineering at Scale: SQL, Data Quality & Observability",
-    "cat_card06_desc": "Local pipeline on synthetic data: 99.71% accepted, idempotent replay and 30 daily partitions; distributed throughput is not measured.",
-    "cat_synthesis_badge": "Cross-study synthesis · AI & decisions",
+    "cat_card06_desc": "Local Medallion pipeline (Python + SQL) with idempotent replay, auditable quarantine and gate simulator: 99.71% accepted at baseline vs automatic Gold block at 99.49%.",
+    "cat_synthesis_badge": "Study 07 · AI, ML & Decisions",
     "cat_synthesis_title": "Is Artificial Intelligence Really Improving Decisions?",
-    "cat_synthesis_desc": "Synthesis of two public benchmarks: conditional predictive gains, with no inference of real business impact.",
+    "cat_synthesis_desc": "Public UCI & OpenML benchmarks + FinOps simulator (Heuristics vs ML vs Hybrid AI): ROI trade-offs, latency (8 ms vs 1,841 ms), 75.9% adoption break-even and governance checklist.",
     "cat_btn_read": "Read study →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Code &amp; Data ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Code &amp; Results ↗",
@@ -671,7 +1336,6 @@
     "study03_kpi3_label": "108 State-Year Panel (2025 OOS)",
     "showcase_btn_json": "JSON Data",
     "showcase_btn_code_data": "Code &amp; Data ↗",
-    "study06_btn_method": "Code & Method ↗",
     "tools_role_python": "Pipelines &amp; ML",
     "tools_role_sql": "Queries &amp; ETL",
     "tools_role_pyspark": "Distributed Processing",
@@ -832,10 +1496,10 @@
     "study06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
     "study06_meta": "10.000 eventos sintéticos · SQL + Python",
     "study06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
-    "study06_desc": "Reproceso idempotente, 99,71% de eventos aceptados y SLA sintético aprobado; los datos no representan una operación real ni miden throughput distribuido.",
-    "study06_btn_study": "Leer Estudio y Resultados →",
-    "study06_btn_method": "Código y Método ↗",
-    "study_synthesis_link": "Ver la síntesis transversal sobre IA →",
+    "study06_desc": "Arquitectura Medallón local (Bronze → Silver → Cuarentena → Gold) con simulador de gates: reproceso idempotente (0 duplicaciones vs 20.198), <strong>99,71%</strong> aceptados en baseline y bloqueo automático de Gold bajo incidente (99,49%); datos sintéticos sin throughput distribuido.",
+    "study06_btn_study": "Leer Estudio y Simulador →",
+    "study06_btn_method": "Código y SQL ↗",
+    "study_synthesis_link": "Leer Estudio 07 · IA, ML y Decisiones (Simulador FinOps) →",
     "study03_badge": "Estudio 03 · 138 Bancos + 108 UF-Años",
     "study03_meta": "BCB Olinda (11m) + IBGE 2022–2025",
     "study03_title": "Dónde Cobran Más Caro los Bancos y Por Qué el Ingreso Solo Falla",
@@ -857,7 +1521,7 @@
     "study02_btn_study": "Leer estudio →",
     "study02_btn_sim": "Simulador",
     "study02_btn_code": "Código ↗",
-    "sidebar_catalog_link": "Ver Estudios 01–06 y síntesis transversal",
+    "sidebar_catalog_link": "Ver todos los Estudios 01–07",
     "catalog_title": "Vitrina de Estudios Analíticos",
     "catalog_sub": "Casos de estudio reales y datos públicos sobre Riesgo de Crédito, Calidad de Datos, Resolución de Entidades y Econometría.",
     "catalog_back_home": "← Volver al Portafolio Principal",
@@ -894,10 +1558,10 @@
     "cat_card05_desc": "Simulación Optimizada 2D aprueba 49,68% con Bad Rate EAD de 1,05% y 5,05M (+10,9% vs rígida). P&amp;L descompuesto en -255k + 14k + 739k (Cluster B @ 7%), con umbral de 75,9% de aceptación.",
     "cat_card06_badge": "Estudio 06 · Ingeniería Analítica a Escala",
     "cat_card06_title": "Ingeniería Analítica a Escala: SQL, Calidad y Observabilidad",
-    "cat_card06_desc": "Pipeline local con datos sintéticos: 99,71% aceptados, reproceso idempotente y 30 particiones diarias; no mide throughput distribuido.",
-    "cat_synthesis_badge": "Síntesis transversal · IA y decisiones",
+    "cat_card06_desc": "Arquitectura Medallón local (Python + SQL) con reproceso idempotente, cuarentena auditable y simulador de gates: 99,71% aceptados en baseline vs bloqueo automático de Gold en 99,49%.",
+    "cat_synthesis_badge": "Estudio 07 · IA, ML y Decisiones",
     "cat_synthesis_title": "¿La Inteligencia Artificial realmente mejora las decisiones?",
-    "cat_synthesis_desc": "Síntesis de dos benchmarks públicos: ganancias predictivas condicionales, sin inferir impacto empresarial real.",
+    "cat_synthesis_desc": "Evidencias públicas UCI y OpenML + simulador FinOps (Heurística vs ML vs IA Híbrida): trade-offs de ROI, latencia (8 ms vs 1.841 ms), umbral de adhesión ≥ 75,9% y checklist de gobernanza.",
     "cat_btn_read": "Leer estudio →",
     "cat_btn_code_data": "<i class='bi bi-github'></i> Código y Datos ↗",
     "cat_btn_code_res": "<i class='bi bi-github'></i> Código y Resultados ↗",
@@ -915,7 +1579,6 @@
     "study03_kpi3_label": "Panel 108 UF-Años (OOS 2025)",
     "showcase_btn_json": "Datos JSON",
     "showcase_btn_code_data": "Código y Datos ↗",
-    "study06_btn_method": "Código y Método ↗",
     "tools_role_python": "Pipelines y ML",
     "tools_role_sql": "Consultas y ETL",
     "tools_role_pyspark": "Procesamiento distribuido",
